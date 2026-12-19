@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LambdaPath — Learn Haskell (iOS Interactive Preview)</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #EEF0F8;
+    --foreground: #191B2A;
+    --card: #FFFFFF;
+    --border: #DFDCEB;
+    --muted-foreground: #626780;
+  }
+
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif; }
+  .font-mono-code { font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace; }
+  .tactile-btn { transition: transform 0.08s ease, box-shadow 0.08s ease; }
+  .tactile-btn:active { transform: translateY(3px); box-shadow: none !important; }
+  .syn-kw { color: #C792EA; font-weight: 600; }
+  .syn-ty { color: #5EEAD4; font-weight: 600; }
+  .syn-str { color: #86EFAC; }
+  .syn-num { color: #FCD34D; }
+  .syn-op { color: #38BDF8; }
+  .syn-cm { color: #7A829E; font-style: italic; }
+  .code-surface { background: #151824; color: #E6E9F5; border: 1px solid #2B3048; }
+  .code-header { background: #1D2133; border-bottom: 1px solid #2B3048; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+<div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row gap-6 items-start justify-center">
+
+  <!-- Left Info Column (Desktop) -->
+  <aside class="w-full lg:w-72 shrink-0 space-y-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md shrink-0" style="background:linear-gradient(135deg,#241B54,#5B46C6,#6C5CE7)">
+          <svg viewBox="0 0 100 100" class="w-9 h-9">
+            <polygon points="17,27 26,27 42,50 26,73 17,73 33,50" fill="#C4B5FD"/>
+            <polygon points="32,27 41,27 70,73 61,73 51,56 40,73 31,73 46,49" fill="#FFFFFF"/>
+            <polygon points="63,42 83,42 83,49 67,49" fill="#38EFD4"/>
+            <polygon points="69,53 83,53 83,60 73,60" fill="#38EFD4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight">LambdaPath</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">SwiftUI iOS App · Haskell in English</p>
+        </div>
+      </div>
+      <p class="text-xs leading-relaxed text-[var(--muted-foreground)]">
+        Interactive simulator of the native iOS app. Explore all 6 modules (18 lessons), assemble expressions with Code Builder chips, run live Haskell in <strong>Mini-GHCi</strong>, or take the 60s Type Sprint.
+      </p>
+      <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl py-2 px-1">
+          <div class="text-sm font-extrabold text-[#6C5CE7]">18</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Lessons</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl py-2 px-1">
+          <div class="text-sm font-extrabold text-[#0EA5E9]">Live</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Mini-GHCi</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl py-2 px-1">
+          <div class="text-sm font-extrabold text-[#10B981]">10</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Challenges</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden lg:block bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Try in Mini-GHCi</div>
+      <div id="quickDesktopExamples" class="flex flex-wrap gap-1.5"></div>
+    </div>
+  </aside>
+
+  <!-- Interactive App Surface (Clean Light Atelier inside iOS-proportioned shell) -->
+  <main class="w-full max-w-[440px] mx-auto lg:mx-0 rounded-[32px] overflow-hidden shadow-2xl border-2 border-[#E3E0F0] flex flex-col" style="background:#F6F6FB; color:#191B2A; min-height:740px; max-height:860px;">
+    <!-- Top Status & App Bar -->
+    <header class="px-5 pt-4 pb-3 bg-white border-b border-[#E3E0F0] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#241B54,#6C5CE7)">
+          <svg viewBox="0 0 100 100" class="w-6 h-6">
+            <polygon points="17,27 26,27 42,50 26,73 17,73 33,50" fill="#C4B5FD"/>
+            <polygon points="32,27 41,27 70,73 61,73 51,56 40,73 31,73 46,49" fill="#FFFFFF"/>
+            <polygon points="63,42 83,42 83,49 67,49" fill="#38EFD4"/>
+            <polygon points="69,53 83,53 83,60 73,60" fill="#38EFD4"/>
+          </svg>
+        </div>
+        <div>
+          <div id="headerTitle" class="text-base font-extrabold leading-tight text-[#191B2A]">LambdaPath</div>
+          <div id="headerSub" class="text-[11px] font-semibold text-[#626780]">Pure Functional Atelier</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#FEF2F2] text-[#EF4444]">🔥 <span id="topStreak">1</span>d</span>
+        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#EFEDF8] text-[#6C5CE7]">✦ <span id="topXP">0</span> XP</span>
+      </div>
+    </header>
+
+    <!-- Scrollable Screen Content -->
+    <section id="appScreen" class="flex-1 overflow-y-auto px-4 py-4 space-y-4"></section>
+
+    <!-- Bottom 5-Tab Navigation Bar -->
+    <nav class="bg-white border-t border-[#E3E0F0] px-2 py-2 grid grid-cols-5 gap-1 shrink-0">
+      <button onclick="switchTab('learn')" id="tab-learn" class="tab-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base leading-none mb-0.5">🗺️</span><span>Learn</span>
+      </button>
+      <button onclick="switchTab('ghci')" id="tab-ghci" class="tab-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base leading-none mb-0.5">λ&gt;</span><span>GHCi</span>
+      </button>
+      <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base leading-none mb-0.5">⚡</span><span>Practice</span>
+      </button>
+      <button onclick="switchTab('reference')" id="tab-reference" class="tab-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base leading-none mb-0.5">📖</span><span>Ref</span>
+      </button>
+      <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-bold">
+        <span class="text-base leading-none mb-0.5">🎓</span><span>Profile</span>
+      </button>
+    </nav>
+  </main>
+</div>
+
+<!-- Modal Overlay for Lesson Briefing & Quiz Runner -->
+<div id="modalRoot" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
+  <div id="modalCard" class="w-full max-w-[440px] max-h-[88vh] rounded-[28px] overflow-hidden flex flex-col shadow-2xl border border-[#E3E0F0]" style="background:#F6F6FB; color:#191B2A;"></div>
+</div>
+
+<script>
+// ==================== 1. CURRICULUM DATA ====================
+const MODULES = [
+  { id:"foundations", order:1, title:"Pure Foundations", subtitle:"Expressions, static types, guards & let/where", color:"#6C5CE7", deep:"#4E3EC2", icon:"ƒ" },
+  { id:"lists", order:2, title:"Lists & Laziness", subtitle:"Cons cells, comprehensions, tuples & infinite streams", color:"#0EA5E9", deep:"#0284C7", icon:"[::]" },
+  { id:"recursion", order:3, title:"Pattern Matching", subtitle:"Base cases, list deconstruction & case expressions", color:"#10B981", deep:"#059669", icon:"↻" },
+  { id:"higherOrder", order:4, title:"Higher-Order FP", subtitle:"Currying, lambdas, map, filter, folds & composition", color:"#F59E0B", deep:"#D97706", icon:"∘" },
+  { id:"types", order:5, title:"Types & Classes", subtitle:"Algebraic data types, typeclasses, Maybe & Either", color:"#EC4899", deep:"#DB2777", icon:"◈" },
+  { id:"monads", order:6, title:"Functors & Monads", subtitle:"fmap, Applicative, bind (>>=), do-notation & pure IO", color:"#4F46E5", deep:"#3730A3", icon:"≫=" }
+];
+
+const LESSONS = [
+  // Module 1
+  {
+    id:"m1_l1", module:"foundations", number:1, title:"Pure Expressions & Immutability",
+    subtitle:"Values never mutate; everything is an expression", mins:4, xp:40, diagram:"expressionEval",
+    concepts:[
+      { heading:"No Mutation, Pure Evaluation", explanation:"Variables in Haskell are immutable bindings. Writing x = 10 defines x permanently in scope. Every expression evaluates to a value without hidden side effects.", code:"x = 10\ny = x * 2 + 5\n-- x is always 10; y is always 25", out:"y  ==>  25", takeaway:"Calling a pure function with the same inputs always produces the exact same result." },
+      { heading:"Prefix, Infix & Negative Numbers", explanation:"Apply functions with spaces (`div 17 5`), use backticks for infix (`17 `div` 5`), wrap negative arguments in parentheses (`abs (-7)`), and use `/=` for inequality.", code:"17 `div` 5       -- 3\n17 `mod` 5       -- 2\n5 /= 4 && True   -- True\nabs (-7)         -- 7", out:"3, 2, True, 7", takeaway:"Use spaces for function calls, backticks for infix, and /= for not-equal." }
+    ],
+    exercises:[
+      { id:"m1_l1_q1", kind:"multipleChoice", prompt:"What does GHCi evaluate this expression to?", code:"17 `div` 5 + 17 `mod` 5", options:["5","4","6","3.4"], answer:"5", hint:"17 `div` 5 is 3 and 17 `mod` 5 is 2.", explanation:"Integer division yields 3 and remainder yields 2; 3 + 2 = 5.", tryGhci:"17 `div` 5 + 17 `mod` 5" },
+      { id:"m1_l1_q2", kind:"bugHunt", prompt:"This inequality check fails to compile. Which fix is valid?", code:"isDifferent x y = x != y", options:["isDifferent x y = x /= y","isDifferent x y = x <> y","isDifferent x y = not x == y","isDifferent(x, y) = x != y"], answer:"isDifferent x y = x /= y", hint:"Haskell models ≠ with a slash and equals sign.", explanation:"Haskell uses `/=` for not-equal.", tryGhci:"5 /= 3" },
+      { id:"m1_l1_q3", kind:"codeBuilder", prompt:"Build a valid expression for the absolute value of -42 plus 8.", tokens:["abs","(-42)","+","8","-42","abs(-42)"], answer:"abs (-42) + 8", hint:"Wrap negative arguments in parentheses.", explanation:"`abs (-42) + 8` evaluates to 50 without parsing `-` as binary subtraction.", tryGhci:"abs (-42) + 8" }
+    ]
+  },
+  {
+    id:"m1_l2", module:"foundations", number:2, title:"Static Types & Signatures",
+    subtitle:"Strong compile-time safety with effortless inference", mins:5, xp:45, diagram:"expressionEval",
+    concepts:[
+      { heading:"Core Built-In Types", explanation:"Every expression has a static type checked at compile time. `::` means \"has type\". `Char` uses `'a'`, while `String` is simply `[Char]`.", code:"age     :: Int\npiVal   :: Double\ninitial :: Char\ngreet   :: String  -- same as [Char]", out:":t \"Haskell\"  ==>  [Char]", takeaway:"Single quotes make Char ('H'); double quotes make String ([Char])." },
+      { heading:"No Implicit Coercion", explanation:"Haskell never silently coerces strings to numbers. Use `show` to turn values into `String`.", code:"describe :: Int -> String\ndescribe n = \"Score: \" ++ show n", out:"describe 99  ==>  \"Score: 99\"", takeaway:"GHC catches mismatched types before your code ever runs." }
+    ],
+    exercises:[
+      { id:"m1_l2_q1", kind:"typeMatcher", prompt:"Choose the concrete type of this expression:", code:"('λ', True, \"FP\")", options:["(Char, Bool, String)","[Char, Bool, String]","Char -> Bool -> String","(String, Bool, String)"], answer:"(Char, Bool, String)", hint:"A 3-tuple records each position's type in order.", explanation:"Single quotes = Char, True = Bool, double quotes = String.", tryGhci:":t ('H', True, \"FP\")" },
+      { id:"m1_l2_q2", kind:"bugHunt", prompt:"Why does GHC reject `\"Level \" ++ 5`?", code:"banner = \"Level \" ++ 5", options:["`++` expects two lists of the same type; use `show 5`.","`++` only works on Int lists.","Strings concatenate with `+`.","5 must be wrapped as `(5)`."], answer:"`++` expects two lists of the same type; use `show 5`.", hint:"Haskell does not auto-convert Int to String.", explanation:"Use `\"Level \" ++ show 5` to produce `\"Level 5\"`.", tryGhci:"\"Level \" ++ show 5" },
+      { id:"m1_l2_q3", kind:"codeBuilder", prompt:"Build the signature for `repeatText` taking a String and an Int and returning a String.", tokens:["repeatText","::","String","->","Int","->","String","=>"], answer:"repeatText :: String -> Int -> String", hint:"Chain parameter types with `->` ending in the return type.", explanation:"Function types separate each argument and result with `->`." }
+    ]
+  },
+  {
+    id:"m1_l3", module:"foundations", number:3, title:"Functions, Guards & Let/Where",
+    subtitle:"Branch cleanly with expressions, guards, and local bindings", mins:5, xp:50, diagram:"expressionEval",
+    concepts:[
+      { heading:"if-then-else & Guards", explanation:"`if` is an expression, so `else` is mandatory. Guards (`|`) read like piecewise math definitions and finish with `otherwise` (= `True`).", code:"grade :: Int -> String\ngrade s\n  | s >= 90   = \"A\"\n  | s >= 80   = \"B\"\n  | otherwise = \"Keep Going\"", out:"grade 85  ==>  \"B\"", takeaway:"Always include `else` in `if`, or use `|` guards with `otherwise`." },
+      { heading:"let ... in vs where", explanation:"`let x = ... in expr` is an expression usable anywhere; `where` attaches helpers across all guards of a function.", code:"let double x = x * 2\n    base   = 6\nin  double (base + 1)", out:"14", takeaway:"`let ... in` is an expression; `where` scopes across function guards." }
+    ],
+    exercises:[
+      { id:"m1_l3_q1", kind:"multipleChoice", prompt:"What does this `let` expression evaluate to?", code:"let double x = x * 2 in double (6 + 1)", options:["14","13","12","16"], answer:"14", hint:"6 + 1 = 7, then double 7.", explanation:"`double 7` evaluates to `14`.", tryGhci:"let double x = x * 2 in double (6 + 1)" },
+      { id:"m1_l3_q2", kind:"bugHunt", prompt:"Why does GHC reject `clamp x = if x < 0 then 0`?", code:"clamp x = if x < 0 then 0", options:["Every `if` is an expression and MUST have an `else` branch.","Parentheses are required around `(x < 0)`.","`clamp` needs a type signature.","`0` cannot be returned from `if`."], answer:"Every `if` is an expression and MUST have an `else` branch.", hint:"What value would `clamp 5` return?", explanation:"Every path must produce a value: `if x < 0 then 0 else x`.", tryGhci:"let clamp x = if x < 0 then 0 else x in clamp (-4)" },
+      { id:"m1_l3_q3", kind:"codeBuilder", prompt:"Build an expression returning `x` if `x >= 0`, otherwise `(-x)`.", tokens:["if","x >= 0","then","x","else","(-x)","otherwise"], answer:"if x >= 0 then x else (-x)", hint:"`if <cond> then <e1> else <e2>`.", explanation:"Computes absolute value cleanly in both branches.", tryGhci:"let x = -9 in if x >= 0 then x else (-x)" }
+    ]
+  },
+  // Module 2
+  {
+    id:"m2_l1", module:"lists", number:4, title:"Lists, Cons (:) & Ranges",
+    subtitle:"Singly linked homogeneous lists and O(1) prepending", mins:5, xp:45, diagram:"consCells",
+    concepts:[
+      { heading:"Cons (:) vs Append (++)", explanation:"Lists are singly linked homogeneous chains: `[1,2,3]` is `1 : 2 : 3 : []`. Prepending with `:` is O(1); joining two lists uses `++`.", code:"0 : [1, 2, 3]       -- [0,1,2,3]\n'H' : \"askell\"      -- \"Haskell\"\n[2, 4 .. 10]        -- [2,4,6,8,10]", out:"0 : [1,2,3]  ==>  [0,1,2,3]", takeaway:"Use `:` for one item + list; use `++` for list + list." }
+    ],
+    exercises:[
+      { id:"m2_l1_q1", kind:"multipleChoice", prompt:"What does `1 : 2 : [3, 4]` evaluate to?", code:"1 : 2 : [3, 4]", options:["[1,2,3,4]","[[1,2],3,4]","[3,4,2,1]","Type error"], answer:"[1,2,3,4]", hint:"`:` is right-associative.", explanation:"`1 : (2 : [3,4])` builds `[1,2,3,4]`.", tryGhci:"1 : 2 : [3, 4]" },
+      { id:"m2_l1_q2", kind:"bugHunt", prompt:"Why does `[1, 2, \"three\"]` fail to compile?", code:"badList = [1, 2, \"three\"]", options:["All elements in a Haskell list must share one type.","Lists cannot hold Strings.","Commas are invalid in lists.","Numbers must be Doubles."], answer:"All elements in a Haskell list must share one type.", hint:"Lists have homogeneous type `[a]`.", explanation:"Use tuples or custom ADTs when mixing different types." },
+      { id:"m2_l1_q3", kind:"codeBuilder", prompt:"Build an expression reversing the range `[3,6,9,12,15]`.", tokens:["reverse","[3,6..15]","[3..15]","tail",":"], answer:"reverse [3,6..15]", hint:"Specify first two elements `[3,6..15]` for step 3.", explanation:"Produces `[15,12,9,6,3]`.", tryGhci:"reverse [3,6..15]" }
+    ]
+  },
+  {
+    id:"m2_l2", module:"lists", number:5, title:"List Comprehensions",
+    subtitle:"Declarative set-builder notation for transforming and filtering", mins:5, xp:50, diagram:"consCells",
+    concepts:[
+      { heading:"Generators & Predicates", explanation:"Write `[output | x <- list, condition]` to map and filter declaratively—and chain multiple generators for combinations!", code:"[x * x | x <- [1..6], even x]\n[(x, y) | x <- [1,2], y <- ['a','b']]", out:"[4,16,36]", takeaway:"Comprehensions express map, filter, and Cartesian products cleanly." }
+    ],
+    exercises:[
+      { id:"m2_l2_q1", kind:"multipleChoice", prompt:"What does `[x * 10 | x <- [1..5], odd x]` produce?", code:"[x * 10 | x <- [1..5], odd x]", options:["[10,30,50]","[20,40]","[10,20,30,40,50]","[1,3,5]"], answer:"[10,30,50]", hint:"Odd numbers in `[1..5]` are 1, 3, 5.", explanation:"Multiplying 1, 3, 5 by 10 gives `[10,30,50]`.", tryGhci:"[x * 10 | x <- [1..5], odd x]" },
+      { id:"m2_l2_q2", kind:"codeBuilder", prompt:"Build a comprehension doubling each `x` from `[1..8]` greater than 4.", tokens:["[x * 2","|","x <- [1..8],","x > 4]","x < 4]"], answer:"[x * 2 | x <- [1..8], x > 4]", hint:"Output `x * 2`, `|`, generator, then `x > 4]`.", explanation:"Evaluates to `[10,12,14,16]`.", tryGhci:"[x * 2 | x <- [1..8], x > 4]" },
+      { id:"m2_l2_q3", kind:"multipleChoice", prompt:"What does `[c | c <- \"Haskell\", c /= 'l']` return?", code:"[c | c <- \"Haskell\", c /= 'l']", options:["\"Haske\"","\"ll\"","\"Haskell\"","Type error"], answer:"\"Haske\"", hint:"Strings are `[Char]` lists!", explanation:"Filtering out `'l'` yields `\"Haske\"`.", tryGhci:"[c | c <- \"Haskell\", c /= 'l']" }
+    ]
+  },
+  {
+    id:"m2_l3", module:"lists", number:6, title:"Tuples, Zip & Lazy Infinite Lists",
+    subtitle:"Non-strict evaluation lets you work safely with infinite streams", mins:5, xp:55, diagram:"consCells",
+    concepts:[
+      { heading:"Laziness & Infinite Streams", explanation:"Haskell computes values only when demanded. `[1..]` and `[2,4..]` are completely valid when consumed with `take` or `zip`!", code:"take 5 [1..]               -- [1,2,3,4,5]\nzip [1..] [\"a\",\"b\",\"c\"]    -- [(1,\"a\"),(2,\"b\"),(3,\"c\")]", out:"take 5 [1..]  ==>  [1,2,3,4,5]", takeaway:"Laziness decouples producing a stream from deciding how much to consume." }
+    ],
+    exercises:[
+      { id:"m2_l3_q1", kind:"multipleChoice", prompt:"What does `zip [1..] [\"a\", \"b\", \"c\"]` evaluate to?", code:"zip [1..] [\"a\", \"b\", \"c\"]", options:["[(1,\"a\"),(2,\"b\"),(3,\"c\")]","Infinite loop","[(1,\"a\")]","Type error"], answer:"[(1,\"a\"),(2,\"b\"),(3,\"c\")]", hint:"`zip` stops when the shorter list ends.", explanation:"Laziness pulls only 3 items from `[1..]`.", tryGhci:"zip [1..] [\"a\", \"b\", \"c\"]" },
+      { id:"m2_l3_q2", kind:"typeMatcher", prompt:"What is the polymorphic type of `fst`?", code:"fst (42, \"answer\")  ==>  42", options:["(a, b) -> a","(a, b) -> b","[a] -> a","a -> b -> (a, b)"], answer:"(a, b) -> a", hint:"Returns the first element of any pair.", explanation:"`fst :: (a, b) -> a` preserves the exact type `a`.", tryGhci:":t fst" },
+      { id:"m2_l3_q3", kind:"codeBuilder", prompt:"Take the first 5 even positive integers from an infinite stream.", tokens:["take","5","[2,4..]","drop","[1..5]"], answer:"take 5 [2,4..]", hint:"Use `[2,4..]` with `take 5`.", explanation:"Produces `[2,4,6,8,10]` lazily.", tryGhci:"take 5 [2,4..]" }
+    ]
+  },
+  // Module 3
+  {
+    id:"m3_l1", module:"recursion", number:7, title:"Pattern Matching Essentials",
+    subtitle:"Deconstruct values cleanly by matching their structure", mins:5, xp:50, diagram:"recursionTrace",
+    concepts:[
+      { heading:"Top-to-Bottom Equations & (x:xs)", explanation:"Equations match from top to bottom. Specific patterns go first, `_` matches anything unused, and `(x:xs)` splits non-empty lists safely.", code:"describeList []      = \"Empty\"\ndescribeList [x]     = \"One\"\ndescribeList (x:y:_) = \"Two or more\"", out:"describeList [1,2,3]  ==>  \"Two or more\"", takeaway:"Always place specific patterns above wildcards like `_`." }
+    ],
+    exercises:[
+      { id:"m3_l1_q1", kind:"multipleChoice", prompt:"Given `second (_:y:_) = y`, what is `second [10, 20, 30]`?", code:"second (_:y:_) = y", options:["20","10","[20,30]","30"], answer:"20", hint:"First `_` skips 10; `y` binds 20.", explanation:"`[10,20,30]` is `10 : 20 : [30]`, binding `y = 20`." },
+      { id:"m3_l1_q2", kind:"bugHunt", prompt:"Why does `greet \"Alice\"` return `\"Hi stranger\"` here?", code:"greet _       = \"Hi stranger\"\ngreet \"Alice\" = \"Welcome, Alice!\"", options:["Patterns match top-to-bottom so `_` catches everything first.","Strings cannot be pattern-matched.","`_` only matches empty strings.","Guards are required for strings."], answer:"Patterns match top-to-bottom so `_` catches everything first.", hint:"Look at the order of the two equations.", explanation:"Move `greet \"Alice\"` above the catch-all `_` equation." },
+      { id:"m3_l1_q3", kind:"codeBuilder", prompt:"Build a clause extracting head `x` of a non-empty list while ignoring its tail.", tokens:["safeFirst","(x:_)","=","x","xs","[]"], answer:"safeFirst (x:_) = x", hint:"Wrap `(x:_)` in parentheses.", explanation:"Matches any non-empty list and binds only its head `x`." }
+    ]
+  },
+  {
+    id:"m3_l2", module:"recursion", number:8, title:"Thinking Recursively",
+    subtitle:"Base cases, structural induction, and tail accumulators", mins:6, xp:55, diagram:"recursionTrace",
+    concepts:[
+      { heading:"Base Case + Inductive Step", explanation:"With no `for` or `while` loops, Haskell expresses repetition cleanly via structural recursion on `[]` and `(x:xs)`.", code:"fact 0 = 1\nfact n = n * fact (n - 1)\n\nmySum []     = 0\nmySum (x:xs) = x + mySum xs", out:"fact 5  ==>  120", takeaway:"Every recursive function needs a base case and a shrinking step." }
+    ],
+    exercises:[
+      { id:"m3_l2_q1", kind:"multipleChoice", prompt:"What does `mystery [1, 2, 3, 4]` return?", code:"mystery []     = 1\nmystery (x:xs) = x * mystery xs", options:["24","10","0","12"], answer:"24", hint:"1 * 2 * 3 * 4 * 1.", explanation:"Computes the product of all elements: `24`.", tryGhci:"product [1, 2, 3, 4]" },
+      { id:"m3_l2_q2", kind:"codeBuilder", prompt:"Build the recursive clause for `myLength` on a non-empty list.", code:"myLength [] = 0", tokens:["myLength","(_:xs)","=","1","+","myLength","xs","x"], answer:"myLength (_:xs) = 1 + myLength xs", hint:"Count 1 for the head plus the length of `xs`.", explanation:"Shrinks the list by one element on every call until `[]`." },
+      { id:"m3_l2_q3", kind:"bugHunt", prompt:"What bug occurs with base case `mySum [] = 1`?", code:"mySum []     = 1\nmySum (x:xs) = x + mySum xs", options:["Every sum is off by +1 (base case should be 0).","Infinite recursion.","Compile-time type error.","Always returns 0."], answer:"Every sum is off by +1 (base case should be 0).", hint:"Additive identity is 0.", explanation:"`1 + 2 + 3 + 1 = 7` instead of `6`." }
+    ]
+  },
+  {
+    id:"m3_l3", module:"recursion", number:9, title:"case Expressions & As-Patterns",
+    subtitle:"Inline pattern matching anywhere an expression is expected", mins:5, xp:55, diagram:"recursionTrace",
+    concepts:[
+      { heading:"case ... of & As-Patterns (@)", explanation:"`case expr of` lets you match inline using `->`. As-patterns like `xs@(x:_)` keep a name for the whole value alongside its parts.", code:"safeHead xs def = case xs of\n  []    -> def\n  (x:_) -> x\n\ndupHead xs@(x:_) = x : xs", out:"dupHead [5,6]  ==>  [5,5,6]", takeaway:"`case` branches use `->` (not `=`); `@` names both whole and parts." }
+    ],
+    exercises:[
+      { id:"m3_l3_q1", kind:"multipleChoice", prompt:"What does `dupHead [5, 6, 7]` return?", code:"dupHead xs@(x:_) = x : xs", options:["[5,5,6,7]","[5,6,7]","[5,5]","[6,7]"], answer:"[5,5,6,7]", hint:"`xs` is `[5,6,7]` and `x` is `5`.", explanation:"Prepending `5` onto `[5,6,7]` yields `[5,5,6,7]`.", tryGhci:"let xs = [5,6,7] in head xs : xs" },
+      { id:"m3_l3_q2", kind:"bugHunt", prompt:"Why does GHC reject `[] = \"none\"` inside `case xs of`?", code:"case xs of\n  []    = \"none\"\n  (x:_) = \"some\"", options:["`case` branches must use `->` instead of `=`.","`case` cannot match lists.","`xs` needs parens.","`of` should be `in`."], answer:"`case` branches must use `->` instead of `=`.", hint:"Compare `case` alternatives to lambdas.", explanation:"Write `[] -> \"none\"` inside `case ... of`." },
+      { id:"m3_l3_q3", kind:"codeBuilder", prompt:"Build the `case` branch matching an empty list and returning `0`.", tokens:["[]","->","0","=","=>"], answer:"[] -> 0", hint:"Pattern `[]`, arrow `->`, result `0`.", explanation:"`case` always separates pattern and result with `->`." }
+    ]
+  },
+  // Module 4
+  {
+    id:"m4_l1", module:"higherOrder", number:10, title:"Currying & Operator Sections",
+    subtitle:"Every multi-arg function is a chain of 1-arg functions", mins:5, xp:55, diagram:"hofPipeline",
+    concepts:[
+      { heading:"Partial Application & Sections", explanation:"`Int -> Int -> Int` is `Int -> (Int -> Int)`. Supplying 1 argument returns a specialized function! Wrap infix operators with one operand like `(*2)` or `(10 -)` for concise sections.", code:"addTen = (+ 10)\nmap (10 -) [1, 3, 5]   -- [9, 7, 5]\nmap (++ \"!\") [\"Hi\"]    -- [\"Hi!\"]", out:"map (10 -) [1,3,5]  ==>  [9,7,5]", takeaway:"Operator sections eliminate boilerplate lambdas cleanly." }
+    ],
+    exercises:[
+      { id:"m4_l1_q1", kind:"multipleChoice", prompt:"What does `map (10 -) [1, 3, 5]` evaluate to?", code:"map (10 -) [1, 3, 5]", options:["[9,7,5]","[-9,-7,-5]","[11,13,15]","Type error"], answer:"[9,7,5]", hint:"`(10 -)` means `\\x -> 10 - x`.", explanation:"`10-1=9`, `10-3=7`, `10-5=5`.", tryGhci:"map (10 -) [1, 3, 5]" },
+      { id:"m4_l1_q2", kind:"bugHunt", prompt:"Why does `map (-1) [1, 2, 3]` fail to type-check?", code:"map (-1) [1, 2, 3]", options:["`(-1)` parses as the negative number -1, not a section (use `subtract 1`).","`map` rejects negatives.","`1` must be Double.","List needs parens."], answer:"`(-1)` parses as the negative number -1, not a section (use `subtract 1`).", hint:"Unary minus literal vs operator section.", explanation:"Use `subtract 1` or `(\\x -> x - 1)` instead.", tryGhci:"map (\\x -> x - 1) [1, 2, 3]" },
+      { id:"m4_l1_q3", kind:"codeBuilder", prompt:"Append `\"!\"` to every string in `[\"hi\", \"fp\"]` using a section.", tokens:["map","(++ \"!\")","[\"hi\", \"fp\"]","(\"!\" ++)","filter"], answer:"map (++ \"!\") [\"hi\", \"fp\"]", hint:"Put `\"!\"` on the right of `++`.", explanation:"Produces `[\"hi!\",\"fp!\"]`.", tryGhci:"map (++ \"!\") [\"hi\", \"fp\"]" }
+    ]
+  },
+  {
+    id:"m4_l2", module:"higherOrder", number:11, title:"Lambdas, map & filter",
+    subtitle:"Replace manual recursion with composable list combinators", mins:5, xp:60, diagram:"hofPipeline",
+    concepts:[
+      { heading:"Lambdas (\\x -> ...), map & filter", explanation:"Backslash `\\` represents λ for inline anonymous functions. `map` transforms every element; `filter` keeps elements passing a predicate.", code:"map    :: (a -> b) -> [a] -> [b]\nfilter :: (a -> Bool) -> [a] -> [a]\nmap (\\x -> x * x) (filter (> 2) [1..5])", out:"[9,16,25]", takeaway:"`map` transforms values/types; `filter` selects a matching subset." }
+    ],
+    exercises:[
+      { id:"m4_l2_q1", kind:"typeMatcher", prompt:"What is the type signature of `filter`?", code:"filter even [1..6]  ==>  [2,4,6]", options:["(a -> Bool) -> [a] -> [a]","(a -> b) -> [a] -> [b]","Bool -> [a] -> [a]","[a] -> (a -> Bool) -> [a]"], answer:"(a -> Bool) -> [a] -> [a]", hint:"Predicate tests `a` and returns `Bool`.", explanation:"Keeps the same element type `a`.", tryGhci:":t filter" },
+      { id:"m4_l2_q2", kind:"multipleChoice", prompt:"What does `map length [\"hi\", \"lambda\", \"fp\"]` return?", code:"map length [\"hi\", \"lambda\", \"fp\"]", options:["[2,6,2]","10","[\"2\",\"6\",\"2\"]","Type error"], answer:"[2,6,2]", hint:"`map` can change `[String]` into `[Int]`.", explanation:"Measures each string length: `[2,6,2]`.", tryGhci:"map length [\"hi\", \"lambda\", \"fp\"]" },
+      { id:"m4_l2_q3", kind:"codeBuilder", prompt:"Keep odd numbers in `[1..7]` and add `1` to each using `$`.", tokens:["map","(+1)","$","filter","odd","[1..7]","even"], answer:"map (+1) $ filter odd [1..7]", hint:"`map (+1) $ filter odd [1..7]`.", explanation:"Turns `[1,3,5,7]` into `[2,4,6,8]`.", tryGhci:"map (+1) $ filter odd [1..7]" }
+    ]
+  },
+  {
+    id:"m4_l3", module:"higherOrder", number:12, title:"Folds, Composition (.) & $",
+    subtitle:"Reduce lists to values and wire clean point-free pipelines", mins:6, xp:65, diagram:"hofPipeline",
+    concepts:[
+      { heading:"foldr, Composition (.) & Application ($)", explanation:"`foldr f z` swaps every `:` with `f` and `[]` with `z`. `(f . g) x` runs `g` then `f`, and `$` drops ugly nested parentheses!", code:"foldr (+) 0 [1..4]                  -- 10\nsum . map (*2) . filter even $ [1..6] -- 24", out:"sum . map (*2) . filter even $ [1..6]  ==>  24", takeaway:"Chain transforms right-to-left with `.` and apply once with `$`." }
+    ],
+    exercises:[
+      { id:"m4_l3_q1", kind:"multipleChoice", prompt:"What does `foldr (-) 0 [10, 5, 2]` evaluate to?", code:"foldr (-) 0 [10, 5, 2]", options:["7","-17","3","13"], answer:"7", hint:"`10 - (5 - (2 - 0))`.", explanation:"`2-0=2`, `5-2=3`, `10-3=7`!", tryGhci:"foldr (-) 0 [10, 5, 2]" },
+      { id:"m4_l3_q2", kind:"typeMatcher", prompt:"What is the type signature of composition `(.)`?", code:"(f . g) x = f (g x)", options:["(b -> c) -> (a -> b) -> a -> c","(a -> b) -> (b -> c) -> a -> c","(a -> a) -> a -> a","(a -> b) -> [a] -> [b]"], answer:"(b -> c) -> (a -> b) -> a -> c", hint:"`g :: a -> b` runs first, then `f :: b -> c`.", explanation:"Composing `b -> c` with `a -> b` yields `a -> c`.", tryGhci:":t (.)" },
+      { id:"m4_l3_q3", kind:"codeBuilder", prompt:"Rewrite `sum (map (*3) [1..4])` point-free with `.` and `$`.", tokens:["sum",".","map","(*3)","$","[1..4]",">>="], answer:"sum . map (*3) $ [1..4]", hint:"Compose `sum . map (*3)` then apply `$ [1..4]`.", explanation:"Evaluates cleanly to `30`.", tryGhci:"sum . map (*3) $ [1..4]" }
+    ]
+  },
+  // Module 5
+  {
+    id:"m5_l1", module:"types", number:13, title:"Algebraic Data Types (data)",
+    subtitle:"Model domain states precisely with Sum and Product types", mins:5, xp:60, diagram:"maybeBox",
+    concepts:[
+      { heading:"Sum & Product Types", explanation:"`data` defines custom types. `|` creates Sum choices (OR); fields create Product bundles (AND). Both type names and constructors MUST start with a capital letter.", code:"data Shape = Circle Double | Rect Double Double\n  deriving (Show, Eq)\nnewtype UserId = UserId Int", out:"Circle :: Double -> Shape", takeaway:"ADTs make illegal states unrepresentable at compile time." }
+    ],
+    exercises:[
+      { id:"m5_l1_q1", kind:"typeMatcher", prompt:"Given `data Shape = Circle Double | Rect Double Double`, what is the type of `Circle`?", code:"data Shape = Circle Double | Rect Double Double", options:["Double -> Shape","Shape -> Double","Shape","Double"], answer:"Double -> Shape", hint:"Constructors with fields are functions!", explanation:"`Circle` takes a `Double` and produces a `Shape`." },
+      { id:"m5_l1_q2", kind:"bugHunt", prompt:"Why does GHC reject `data light = red | green`?", code:"data light = red | green", options:["Type names and constructors must start with uppercase letters.","Enums need at least 3 cases.","Use commas instead of `|`.","`deriving (Show)` is mandatory."], answer:"Type names and constructors must start with uppercase letters.", hint:"Check capitalization.", explanation:"Write `data Light = Red | Green`." },
+      { id:"m5_l1_q3", kind:"codeBuilder", prompt:"Build a Sum type `Traffic` with `Red`, `Amber`, and `Green`.", tokens:["data","Traffic","=","Red","|","Amber","|","Green","type"], answer:"data Traffic = Red | Amber | Green", hint:"`data Name = C1 | C2 | C3`.", explanation:"Creates a closed 3-variant sum type." }
+    ]
+  },
+  {
+    id:"m5_l2", module:"types", number:14, title:"Typeclasses & Polymorphism",
+    subtitle:"Ad-hoc polymorphism with Eq, Ord, Show, Num, and deriving", mins:5, xp:65, diagram:"maybeBox",
+    concepts:[
+      { heading:"Constraints (=>) & deriving", explanation:"Typeclasses define shared behavior (`Eq`, `Ord`, `Show`, `Num`). Constraints sit to the left of `=>`. `deriving (Eq, Ord, Show)` auto-implements them!", code:"(==) :: Eq a => a -> a -> Bool\ndata Tier = Bronze | Silver | Gold\n  deriving (Eq, Ord, Show)", out:"Gold > Bronze  ==>  True", takeaway:"Read `Eq a =>` as \"for any type `a` implementing `Eq`\"." }
+    ],
+    exercises:[
+      { id:"m5_l2_q1", kind:"typeMatcher", prompt:"Which type signature belongs to `elem`?", code:"elem 3 [1, 2, 3, 4]  ==>  True", options:["Eq a => a -> [a] -> Bool","Ord a => a -> [a] -> Bool","a -> [a] -> Bool","Show a => a -> [a] -> Bool"], answer:"Eq a => a -> [a] -> Bool", hint:"Membership only checks equality (`==`).", explanation:"Requires `Eq a`, nothing stricter.", tryGhci:"elem 3 [1, 2, 3, 4]" },
+      { id:"m5_l2_q2", kind:"codeBuilder", prompt:"Build the signature for `samePair` comparing two values of type `a`.", tokens:["samePair","::","Eq a","=>","a -> a -> Bool","Ord a"], answer:"samePair :: Eq a => a -> a -> Bool", hint:"Place `Eq a =>` before `a -> a -> Bool`.", explanation:"Constrains `a` to types with `Eq`." },
+      { id:"m5_l2_q3", kind:"multipleChoice", prompt:"With `data Tier = Bronze | Silver | Gold deriving (Eq, Ord)`, what is `Bronze < Gold`?", code:"Bronze < Gold", options:["True","False","Compile error","Ambiguous"], answer:"True", hint:"Derived `Ord` follows declaration order.", explanation:"Earlier constructors are smaller: `Bronze < Silver < Gold`." }
+    ]
+  },
+  {
+    id:"m5_l3", module:"types", number:15, title:"Maybe, Either & Recursive Types",
+    subtitle:"Handle absence and errors in the type system—no null crashes", mins:6, xp:70, diagram:"maybeBox",
+    concepts:[
+      { heading:"Maybe a & Either e a", explanation:"Haskell banishes `null`! `Maybe a = Nothing | Just a` represents optional values; `Either e a = Left e | Right a` carries rich errors in `Left` and valid results in `Right`.", code:"data Maybe a    = Nothing | Just a\ndata Either e a = Left e  | Right a\nfromMaybe 0 (Just 42)  -- 42", out:"fromMaybe 0 (Just 42)  ==>  42", takeaway:"`Right` is correct/success; `Left` holds the error value." }
+    ],
+    exercises:[
+      { id:"m5_l3_q1", kind:"multipleChoice", prompt:"What does `fromMaybe 0 (Just 42)` evaluate to?", code:"fromMaybe 0 (Just 42)", options:["42","0","Just 42","Nothing"], answer:"42", hint:"Unwraps `Just`, falling back to 0 only for `Nothing`.", explanation:"Returns the unwrapped `42`.", tryGhci:"fromMaybe 0 (Just 42)" },
+      { id:"m5_l3_q2", kind:"codeBuilder", prompt:"Build an `Either` error value holding `\"Empty input\"`.", tokens:["Left","\"Empty input\"","Right","Nothing","Just"], answer:"Left \"Empty input\"", hint:"Errors conventionally go in `Left`.", explanation:"`Left \"Empty input\"` represents typed failure.", tryGhci:"Left \"Empty input\"" },
+      { id:"m5_l3_q3", kind:"bugHunt", prompt:"Why does `Just 5 + Just 3` fail to compile?", code:"total = Just 5 + Just 3", options:["`(+)` requires `Num a`, and `Maybe Int` is a container, not a `Num`.","`Just` cannot hold Ints.","Use `++` for Maybe.","Must use Either to add."], answer:"`(+)` requires `Num a`, and `Maybe Int` is a container, not a `Num`.", hint:"The numbers are wrapped inside `Maybe` boxes.", explanation:"Use Applicative `(+) <$> Just 5 <*> Just 3`!", tryGhci:"(+) <$> Just 5 <*> Just 3" }
+    ]
+  },
+  // Module 6
+  {
+    id:"m6_l1", module:"monads", number:16, title:"Functor & fmap (<$>)",
+    subtitle:"Apply pure functions inside any computational context", mins:5, xp:70, diagram:"functorMonad",
+    concepts:[
+      { heading:"Mapping Inside Any Context", explanation:"A `Functor` (`Maybe`, `Either e`, `[]`, `IO`) lets `fmap` / `<$>` transform values inside a box without disturbing its shape.", code:"(+10) <$> Just 5       -- Just 15\n(+10) <$> Nothing      -- Nothing\n(+5)  <$> Left \"err\"   -- Left \"err\"", out:"(+10) <$> Just 5  ==>  Just 15", takeaway:"`fmap` generalizes `map` from lists to every Functor." }
+    ],
+    exercises:[
+      { id:"m6_l1_q1", kind:"multipleChoice", prompt:"What does `(*3) <$> Nothing` evaluate to?", code:"(*3) <$> Nothing", options:["Nothing","Just 0","0","Crash"], answer:"Nothing", hint:"Mapping over `Nothing` short-circuits cleanly.", explanation:"Returns `Nothing` safely with zero null checks.", tryGhci:"(*3) <$> Nothing" },
+      { id:"m6_l1_q2", kind:"typeMatcher", prompt:"What is the type signature of `(<$>)`?", code:"f <$> x", options:["Functor f => (a -> b) -> f a -> f b","Applicative f => f (a -> b) -> f a -> f b","Monad m => m a -> (a -> m b) -> m b","(a -> b) -> [a] -> [b]"], answer:"Functor f => (a -> b) -> f a -> f b", hint:"Infix alias for `fmap`.", explanation:"Lifts a pure function `a -> b` onto `f a`.", tryGhci:":t fmap" },
+      { id:"m6_l1_q3", kind:"codeBuilder", prompt:"Compute `length` inside `Just \"Lambda\"` using `<$>`.", tokens:["length","<$>","Just","\"Lambda\"","<*>",">>="], answer:"length <$> Just \"Lambda\"", hint:"Function on left of `<$>`, container on right.", explanation:"Evaluates to `Just 6`!", tryGhci:"length <$> Just \"Lambda\"" }
+    ]
+  },
+  {
+    id:"m6_l2", module:"monads", number:17, title:"Applicative (pure & <*>)",
+    subtitle:"Combine multi-arg functions across multiple wrapped values", mins:6, xp:75, diagram:"functorMonad",
+    concepts:[
+      { heading:"Applying Wrapped Functions (<*>)", explanation:"`pure` wraps a value; `<*>` applies a wrapped function `f (a -> b)` to a wrapped value `f a`. Chain `fn <$> a <*> b` cleanly!", code:"(+) <$> Just 3 <*> Just 4    -- Just 7\n[(+1), (*10)] <*> [2, 3]     -- [3,4,20,30]", out:"(+) <$> Just 3 <*> Just 4  ==>  Just 7", takeaway:"Use `fn <$> arg1 <*> arg2` for multi-argument lifted calls." }
+    ],
+    exercises:[
+      { id:"m6_l2_q1", kind:"multipleChoice", prompt:"What does `(*) <$> Just 6 <*> Just 7` evaluate to?", code:"(*) <$> Just 6 <*> Just 7", options:["Just 42","42","Nothing","Just (*)"], answer:"Just 42", hint:"6 * 7 inside `Maybe`.", explanation:"Unwraps both, multiplies, and wraps as `Just 42`.", tryGhci:"(*) <$> Just 6 <*> Just 7" },
+      { id:"m6_l2_q2", kind:"multipleChoice", prompt:"What does `[(+1), (*2)] <*> [10, 20]` return?", code:"[(+1), (*2)] <*> [10, 20]", options:["[11,21,20,40]","[11,40]","[20,40,11,21]","Type error"], answer:"[11,21,20,40]", hint:"Applies `(+1)` to all, then `(*2)` to all.", explanation:"Produces `[11, 21]` ++ `[20, 40]`.", tryGhci:"[(+1), (*2)] <*> [10, 20]" },
+      { id:"m6_l2_q3", kind:"codeBuilder", prompt:"Add `Just 12` and `Just 8` in Applicative style.", tokens:["(+)","<$>","Just 12","<*>","Just 8",">>="], answer:"(+) <$> Just 12 <*> Just 8", hint:"Lift `(+)` with `<$>` then `<*>`.", explanation:"Produces `Just 20`.", tryGhci:"(+) <$> Just 12 <*> Just 8" }
+    ]
+  },
+  {
+    id:"m6_l3", module:"monads", number:18, title:"Monad (>>=), do-Notation & IO",
+    subtitle:"Chain dependent computations cleanly—including pure IO", mins:6, xp:85, diagram:"functorMonad",
+    concepts:[
+      { heading:"Bind (>>=) & Pure IO", explanation:"Monad's `(>>=)` chains `a -> m b` steps and automatically flattens nested boxes. `do`-notation desugars directly into `>>=`, letting `IO ()` separate pure logic from boundary effects.", code:"Just 8 >>= (\\x -> Just (x + 2)) >>= (\\y -> Just (y * 3))\n-- Just 30\n[1,2,3] >>= (\\x -> [x, x * 10])\n-- [1,10,2,20,3,30]", out:"Just 30", takeaway:"Functor lifts `a -> b`; Monad chains `a -> m b` without nesting." }
+    ],
+    exercises:[
+      { id:"m6_l3_q1", kind:"typeMatcher", prompt:"What is the type signature of monadic bind `(>>=)`?", code:"ma >>= f", options:["Monad m => m a -> (a -> m b) -> m b","Functor f => (a -> b) -> f a -> f b","Applicative f => f (a -> b) -> f a -> f b","Monad m => m a -> m b -> m a"], answer:"Monad m => m a -> (a -> m b) -> m b", hint:"Takes `m a` and continuation `a -> m b`.", explanation:"Chains sequential context-producing steps.", tryGhci:":t (>>=)" },
+      { id:"m6_l3_q2", kind:"multipleChoice", prompt:"What does this `Maybe` chain evaluate to?", code:"Just 8 >>= (\\x -> Just (x + 2)) >>= (\\y -> Just (y * 3))", options:["Just 30","Just 26","Nothing","Just (Just 30)"], answer:"Just 30", hint:"8 + 2 = 10, then 10 * 3 = 30.", explanation:"Bind flattens each step cleanly into `Just 30`.", tryGhci:"Just 8 >>= (\\x -> Just (x + 2)) >>= (\\y -> Just (y * 3))" },
+      { id:"m6_l3_q3", kind:"codeBuilder", prompt:"Map each `x` in `[1, 2, 3]` to `[x, x * 10]` using `>>=`.", tokens:["[1, 2, 3]",">>=","(\\x -> [x, x * 10])","<$>","<*>"], answer:"[1, 2, 3] >>= (\\x -> [x, x * 10])", hint:"List bind flattens nested lists.", explanation:"Evaluates to `[1,10,2,20,3,30]`.", tryGhci:"[1, 2, 3] >>= (\\x -> [x, x * 10])" }
+    ]
+  }
+];
+
+const CHEATSHEET = [
+  { cat:"Basics", title:"Function Application", sig:"f :: a -> b", summary:"Spaces apply functions; backticks turn 2-arg functions infix.", code:"17 `div` 5\n(+) 3 4", out:"3, 7", tryGhci:"17 `div` 5" },
+  { cat:"Basics", title:"let ... in Expressions", sig:"let x = e1 in e2", summary:"Immutable local bindings scoped to the expression after `in`.", code:"let r = 3 in r * r * 3.14", out:"28.26", tryGhci:"let r = 3 in r * r * 3.14" },
+  { cat:"Types", title:"Primitive Types & show", sig:"show :: Show a => a -> String", summary:"No implicit coercion; convert values to String with `show`.", code:"\"Answer: \" ++ show 42", out:"\"Answer: 42\"", tryGhci:"\"Answer: \" ++ show 42" },
+  { cat:"Types", title:"Typeclass Constraints", sig:"Eq a => a -> a -> Bool", summary:"Constrain polymorphic variables with `Eq`, `Ord`, `Show`, `Num`.", code:"elem 3 [1, 2, 3, 4]", out:"True", tryGhci:"elem 3 [1, 2, 3, 4]" },
+  { cat:"Lists", title:"Cons (:) & Append (++)", sig:"(:) :: a -> [a] -> [a]", summary:"`:` prepends in O(1); `++` joins two lists.", code:"0 : [1, 2] ++ [3, 4]", out:"[0,1,2,3,4]", tryGhci:"0 : [1, 2] ++ [3, 4]" },
+  { cat:"Lists", title:"Infinite Lazy Streams", sig:"take :: Int -> [a] -> [a]", summary:"Slice infinite arithmetic ranges safely via laziness.", code:"take 6 [2,4..]", out:"[2,4,6,8,10,12]", tryGhci:"take 6 [2,4..]" },
+  { cat:"Lists", title:"List Comprehensions", sig:"[expr | x <- xs, pred]", summary:"Declarative map + filter + Cartesian products.", code:"[x * x | x <- [1..6], even x]", out:"[4,16,36]", tryGhci:"[x * x | x <- [1..6], even x]" },
+  { cat:"Lists", title:"zip & zipWith", sig:"zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]", summary:"Combine two lists pairwise with any function.", code:"zipWith (*) [1,2,3] [10,20,30]", out:"[10,40,90]", tryGhci:"zipWith (*) [1,2,3] [10,20,30]" },
+  { cat:"Patterns", title:"Cons Pattern (x:xs)", sig:"f [] = ... ; f (x:xs) = ...", summary:"Deconstruct lists safely without partial `head`/`tail`.", code:"mySum []     = 0\nmySum (x:xs) = x + mySum xs", out:"sum [1,2,3] ==> 6", tryGhci:"sum [1,2,3]" },
+  { cat:"HOFs", title:"map & filter", sig:"map :: (a -> b) -> [a] -> [b]", summary:"Transform elements and filter predicates cleanly.", code:"map (*2) $ filter even [1..6]", out:"[4,8,12]", tryGhci:"map (*2) $ filter even [1..6]" },
+  { cat:"HOFs", title:"foldr & foldl", sig:"foldr :: (a -> b -> b) -> b -> [a] -> b", summary:"Collapse any list into a single accumulated value.", code:"foldr (+) 0 [1..10]", out:"55", tryGhci:"foldr (+) 0 [1..10]" },
+  { cat:"HOFs", title:"Composition (.) & ($)", sig:"(.) :: (b -> c) -> (a -> b) -> a -> c", summary:"Compose pipelines right-to-left and drop parens with `$`.", code:"sum . map (*2) . take 4 $ [1..]", out:"20", tryGhci:"sum . map (*2) . take 4 $ [1..]" },
+  { cat:"ADTs", title:"Maybe & Either", sig:"fromMaybe :: a -> Maybe a -> a", summary:"Type-safe optional values and typed errors without null.", code:"either length (*2) (Right 21)", out:"42", tryGhci:"either length (*2) (Right 21)" },
+  { cat:"Monads", title:"Functor (<$>)", sig:"fmap :: Functor f => (a -> b) -> f a -> f b", summary:"Apply pure functions inside any context.", code:"(+10) <$> Just 32", out:"Just 42", tryGhci:"(+10) <$> Just 32" },
+  { cat:"Monads", title:"Applicative (<*>)", sig:"(<*>) :: Applicative f => f (a -> b) -> f a -> f b", summary:"Apply wrapped functions across multiple wrapped values.", code:"(+) <$> Just 10 <*> Just 32", out:"Just 42", tryGhci:"(+) <$> Just 10 <*> Just 32" },
+  { cat:"Monads", title:"Monad Bind (>>=)", sig:"(>>=) :: Monad m => m a -> (a -> m b) -> m b", summary:"Chain dependent context-producing computations.", code:"Just 6 >>= (\\x -> Just (x * 7))", out:"Just 42", tryGhci:"Just 6 >>= (\\x -> Just (x * 7))" }
+];
+
+const CHALLENGES = [
+  { id:"ch_1", title:"Arithmetic & Remainder", module:"foundations", diff:"Easy", prompt:"Compute (47 `div` 5) * 10 + (47 `mod` 5) to get 92.", starter:"(47 `div` 5) * 10 + ", expected:"92", hint:"Add `(47 `mod` 5)`.", solution:"(47 `div` 5) * 10 + (47 `mod` 5)" },
+  { id:"ch_2", title:"Even Squares", module:"lists", diff:"Easy", prompt:"Return the squares of all even numbers from 1 to 10 via comprehension.", starter:"[x * x | x <- [1..10], ]", expected:"[4,16,36,64,100]", hint:"Add `even x`.", solution:"[x * x | x <- [1..10], even x]" },
+  { id:"ch_3", title:"Infinite Multiples of 7", module:"lists", diff:"Easy", prompt:"Take the first 5 multiples of 7 from an infinite stream.", starter:"take 5 ", expected:"[7,14,21,28,35]", hint:"Use `[7,14..]`.", solution:"take 5 [7,14..]" },
+  { id:"ch_4", title:"Pairwise Dot Product", module:"lists", diff:"Medium", prompt:"Use `sum` and `zipWith (*)` on `[1,2,3]` and `[4,5,6]`.", starter:"sum (zipWith (*) [1,2,3] )", expected:"32", hint:"Pass `[4,5,6]`.", solution:"sum (zipWith (*) [1,2,3] [4,5,6])" },
+  { id:"ch_5", title:"Map & Filter Pipeline", module:"higherOrder", diff:"Medium", prompt:"Keep numbers > 3 in `[1..8]` and triple each.", starter:"map (*3) $ filter ", expected:"[12,15,18,21,24]", hint:"Use `(> 3) [1..8]`.", solution:"map (*3) $ filter (> 3) [1..8]" },
+  { id:"ch_6", title:"Factorial via foldl", module:"higherOrder", diff:"Medium", prompt:"Compute 6! (`720`) in one line using `foldl`.", starter:"foldl (*) 1 ", expected:"720", hint:"Fold over `[1..6]`.", solution:"foldl (*) 1 [1..6]" },
+  { id:"ch_7", title:"Point-Free Word Flip", module:"higherOrder", diff:"Medium", prompt:"Reverse words of `\"haskell is pure joy\"` using `(.)`.", starter:"(unwords . reverse . words) ", expected:"\"joy pure is haskell\"", hint:"Apply to `\"haskell is pure joy\"`.", solution:"(unwords . reverse . words) \"haskell is pure joy\"" },
+  { id:"ch_8", title:"Functor Mapping", module:"monads", diff:"Easy", prompt:"Double the value inside `Just 21` using `<$>`.", starter:"(*2) <$> ", expected:"Just 42", hint:"Pass `Just 21`.", solution:"(*2) <$> Just 21" },
+  { id:"ch_9", title:"Applicative Addition", module:"monads", diff:"Medium", prompt:"Add `Just 19` and `Just 23` with `(+)` using `<$>` and `<*>`.", starter:"(+) <$> Just 19 <*> ", expected:"Just 42", hint:"Finish with `Just 23`.", solution:"(+) <$> Just 19 <*> Just 23" },
+  { id:"ch_10", title:"Monadic Bind Chain", module:"monads", diff:"Hard", prompt:"Chain `Just 5` -> add 4 -> multiply by 5 (`Just 45`) using `>>=`.", starter:"Just 5 >>= (\\x -> Just (x + 4)) >>= ", expected:"Just 45", hint:"Add `(\\y -> Just (y * 5))`.", solution:"Just 5 >>= (\\x -> Just (x + 4)) >>= (\\y -> Just (y * 5))" }
+];
+
+const GHCI_EXAMPLES = [
+  { title:"Double Evens", expr:"map (*2) $ filter even [1..10]" },
+  { title:"Comprehension", expr:"[x * x | x <- [1..8], odd x]" },
+  { title:"Infinite Take", expr:"take 8 [10,20..]" },
+  { title:"Recursive Fact", expr:"let fact n = if n == 0 then 1 else n * fact (n - 1) in fact 6" },
+  { title:"Fold Sum", expr:"foldr (+) 0 [1..100]" },
+  { title:"Composition", expr:"(unwords . reverse . words) \"learn haskell today\"" },
+  { title:"Functor <$>", expr:"(+10) <$> Just 32" },
+  { title:"Applicative <*>", expr:"(+) <$> Just 19 <*> Just 23" },
+  { title:"Monad >>=", expr:"Just 6 >>= (\\x -> Just (x * 7))" },
+  { title:"List Monad", expr:"[1,2,3] >>= (\\x -> [x, x * 10])" },
+  { title:"Type :t map", expr:":t map" }
+];
+
+const BADGES = [
+  { id:"first_lesson", title:"Hello Lambda", sub:"Complete 1st lesson", icon:"👋" },
+  { id:"pure_perfect", title:"Referentially Pure", sub:"Earn 3 stars on a lesson", icon:"⭐" },
+  { id:"ghci_tinkerer", title:"GHCi Explorer", sub:"Run 5 GHCi evaluations", icon:"💻" },
+  { id:"challenge_solver", title:"Lambda Solver", sub:"Solve 3 GHCi challenges", icon:"🏆" },
+  { id:"type_sprinter", title:"Type Sprinter", sub:"Score 5+ in 60s Sprint", icon:"⚡" },
+  { id:"monad_fan", title:"Monad Ascendant", sub:"Complete any Module 6 lesson", icon:"✨" }
+];
+
+// ==================== 2. LIVE MINI-GHCI HASKELL EVALUATOR ====================
+const MiniGHCi = (() => {
+  const KEYWORDS = new Set(["let","in","if","then","else","True","False"]);
+  const SECT_OPS = new Set(["+","-","*","/","^",":","++","==","/=","<","<=",">",">=","&&","||",".","$","<$>","<*>",">>="]);
+  const KNOWN_SIGS = {
+    map:"(a -> b) -> [a] -> [b]", filter:"(a -> Bool) -> [a] -> [a]",
+    foldr:"(a -> b -> b) -> b -> [a] -> b", foldl:"(b -> a -> b) -> b -> [a] -> b",
+    "(.)":"(b -> c) -> (a -> b) -> a -> c", "($)":"(a -> b) -> a -> b",
+    fst:"(a, b) -> a", snd:"(a, b) -> b", zip:"[a] -> [b] -> [(a, b)]",
+    zipWith:"(a -> b -> c) -> [a] -> [b] -> [c]", head:"[a] -> a", tail:"[a] -> [a]",
+    take:"Int -> [a] -> [a]", length:"[a] -> Int", reverse:"[a] -> [a]",
+    elem:"Eq a => a -> [a] -> Bool", sum:"Num a => [a] -> a", product:"Num a => [a] -> a",
+    fmap:"Functor f => (a -> b) -> f a -> f b", "(<$>)":"Functor f => (a -> b) -> f a -> f b",
+    "(<*>)":"Applicative f => f (a -> b) -> f a -> f b", "(>>=)":"Monad m => m a -> (a -> m b) -> m b",
+    Just:"a -> Maybe a", Nothing:"Maybe a", Left:"e -> Either e a", Right:"a -> Either e a",
+    fromMaybe:"a -> Maybe a -> a", show:"Show a => a -> String"
+  };
+
+  function tokenize(src) {
+    const out = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === "-" && src[i+1] === "-") { while (i < src.length && src[i] !== "\n") i++; continue; }
+      if (c === "\"") {
+        i++; let s = "", ok = false;
+        while (i < src.length) {
+          if (src[i] === "\\" && i+1 < src.length) { s += src[i+1] === "n" ? "\n" : src[i+1]; i += 2; }
+          else if (src[i] === "\"") { ok = true; i++; break; }
+          else { s += src[i++]; }
+        }
+        if (!ok) throw new Error("Parse error: Unterminated string literal.");
+        out.push({ t:"str", v:s }); continue;
+      }
+      if (c === "'") {
+        if (src[i+2] === "'") { out.push({ t:"chr", v:src[i+1] }); i += 3; continue; }
+        throw new Error("Parse error: Invalid character literal.");
+      }
+      if (c === "`") {
+        i++; let name = "";
+        while (i < src.length && src[i] !== "`") name += src[i++];
+        if (src[i] !== "`" || !name) throw new Error("Parse error: Unterminated backtick infix.");
+        i++; out.push({ t:"bt", v:name }); continue;
+      }
+      if (/[0-9]/.test(c)) {
+        let num = ""; let isF = false;
+        while (i < src.length && /[0-9]/.test(src[i])) num += src[i++];
+        if (src[i] === "." && /[0-9]/.test(src[i+1] || "")) {
+          isF = true; num += src[i++];
+          while (i < src.length && /[0-9]/.test(src[i])) num += src[i++];
+        }
+        out.push(isF ? { t:"flt", v:parseFloat(num) } : { t:"int", v:parseInt(num, 10) }); continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let id = "";
+        while (i < src.length && /[A-Za-z0-9_']/.test(src[i])) id += src[i++];
+        if (KEYWORDS.has(id)) out.push({ t:"kw", v:id });
+        else if (/[A-Z]/.test(id[0])) out.push({ t:"uid", v:id });
+        else out.push({ t:"id", v:id });
+        continue;
+      }
+      if ("()[],\\;".includes(c)) { out.push({ t:c, v:c }); i++; continue; }
+      const s3 = src.slice(i, i+3);
+      if (s3 === "<$>" || s3 === "<*>" || s3 === ">>=") { out.push({ t:"op", v:s3 }); i += 3; continue; }
+      const s2 = src.slice(i, i+2);
+      if (s2 === "..") { out.push({ t:"..", v:".." }); i += 2; continue; }
+      if (["->","<-","++","==","/=","<=",">=","&&","||",">>","::"].includes(s2)) { out.push({ t:"op", v:s2 }); i += 2; continue; }
+      if (c === "|") { out.push({ t:"|", v:"|" }); i++; continue; }
+      if ("+-*/^:<>=.$".includes(c)) { out.push({ t:"op", v:c }); i++; continue; }
+      throw new Error(`Parse error: Unexpected character '${c}'.`);
+    }
+    return out;
+  }
+
+  function parse(tokens) {
+    let idx = 0;
+    const cur = () => tokens[idx] || null;
+    const adv = () => tokens[idx++];
+    const match = (t, v) => { const c = cur(); if (c && c.t === t && (v === undefined || c.v === v)) { idx++; return true; } return false; };
+    const expect = (t, v, msg) => { if (!match(t, v)) throw new Error("Parse error: " + msg); };
+
+    function parseExpr() {
+      const c = cur();
+      if (c && c.t === "kw" && c.v === "let") return parseLet();
+      if (c && c.t === "kw" && c.v === "if") return parseIf();
+      if (c && c.t === "\\") return parseLam();
+      return parseDollar();
+    }
+    function parseBinding() {
+      const c = cur();
+      if (!c || c.t !== "id") throw new Error("Parse error: Expected name after let.");
+      const name = adv().v; const params = [];
+      while (cur() && cur().t === "id") params.push(adv().v);
+      expect("op", "=", `Expected '=' in binding '${name}'.`);
+      return { name, params, body: parseExpr() };
+    }
+    function parseLet() {
+      adv(); const bindings = [parseBinding()];
+      while (match(";")) { if (cur() && cur().t === "kw" && cur().v === "in") break; bindings.push(parseBinding()); }
+      expect("kw", "in", "Expected 'in' to complete let expression.");
+      return { k:"let", bindings, body: parseExpr() };
+    }
+    function parseIf() {
+      adv(); const cond = parseExpr();
+      expect("kw", "then", "Expected 'then' in if expression.");
+      const th = parseExpr();
+      expect("kw", "else", "Expected 'else' in if expression.");
+      return { k:"if", cond, th, el: parseExpr() };
+    }
+    function parseLam() {
+      adv(); const params = [];
+      while (cur() && cur().t === "id") params.push(adv().v);
+      if (!params.length) throw new Error("Parse error: Lambda needs parameter before ->.");
+      expect("op", "->", "Expected '->' in lambda.");
+      return { k:"lam", params, body: parseExpr() };
+    }
+    const nextIsRParen = () => tokens[idx + 1] && tokens[idx + 1].t === ")";
+    function parseDollar() {
+      const l = parseBind();
+      if (!nextIsRParen() && match("op","$")) return { k:"bin", op:"$", l, r: parseExpr() };
+      return l;
+    }
+    function parseBind() {
+      let l = parseOr();
+      while (!nextIsRParen() && cur() && cur().t === "op" && (cur().v === ">>=" || cur().v === ">>")) {
+        const op = adv().v; l = { k:"bin", op, l, r: parseOr() };
+      }
+      return l;
+    }
+    function parseOr() {
+      const l = parseAnd();
+      if (!nextIsRParen() && match("op","||")) return { k:"bin", op:"||", l, r: parseOr() };
+      return l;
+    }
+    function parseAnd() {
+      const l = parseCmp();
+      if (!nextIsRParen() && match("op","&&")) return { k:"bin", op:"&&", l, r: parseAnd() };
+      return l;
+    }
+    function parseCmp() {
+      let l = parseCons();
+      const ops = new Set(["==","/=","<","<=",">",">=","<$>","<*>"]);
+      while (!nextIsRParen() && cur() && cur().t === "op" && ops.has(cur().v)) {
+        const op = adv().v; l = { k:"bin", op, l, r: parseCons() };
+      }
+      return l;
+    }
+    function parseCons() {
+      const l = parseAdd();
+      if (!nextIsRParen() && cur() && cur().t === "op" && (cur().v === ":" || cur().v === "++")) {
+        const op = adv().v; return { k:"bin", op, l, r: parseCons() };
+      }
+      return l;
+    }
+    function parseAdd() {
+      let l = parseMul();
+      while (!nextIsRParen() && cur() && cur().t === "op" && (cur().v === "+" || cur().v === "-")) {
+        const op = adv().v; l = { k:"bin", op, l, r: parseMul() };
+      }
+      return l;
+    }
+    function parseMul() {
+      let l = parsePow();
+      while (cur() && !nextIsRParen()) {
+        if (cur().t === "op" && (cur().v === "*" || cur().v === "/")) {
+          const op = adv().v; l = { k:"bin", op, l, r: parsePow() };
+        } else if (cur().t === "bt") {
+          const fn = adv().v; l = { k:"app", fn: { k:"app", fn:{ k:"var", name:fn }, arg:l }, arg: parsePow() };
+        } else break;
+      }
+      return l;
+    }
+    function parsePow() {
+      const l = parseComp();
+      if (!nextIsRParen() && match("op","^")) return { k:"bin", op:"^", l, r: parsePow() };
+      return l;
+    }
+    function parseComp() {
+      const l = parseApply();
+      if (!nextIsRParen() && match("op",".")) return { k:"bin", op:".", l, r: parseComp() };
+      return l;
+    }
+    function canAtom(tok) {
+      if (!tok) return false;
+      return ["int","flt","chr","str","id","uid","(","["].includes(tok.t) || (tok.t === "kw" && (tok.v === "True" || tok.v === "False"));
+    }
+    function parseApply() {
+      if (match("op","-")) return { k:"neg", e: parseApply() };
+      let e = parseAtom();
+      while (canAtom(cur())) e = { k:"app", fn:e, arg: parseAtom() };
+      return e;
+    }
+    function parseAtom() {
+      const c = cur();
+      if (!c) throw new Error("Parse error: Unexpected end of expression.");
+      if (c.t === "int") { adv(); return { k:"int", v:c.v }; }
+      if (c.t === "flt") { adv(); return { k:"flt", v:c.v }; }
+      if (c.t === "chr") { adv(); return { k:"chr", v:c.v }; }
+      if (c.t === "str") { adv(); return { k:"str", v:c.v }; }
+      if (c.t === "kw" && (c.v === "True" || c.v === "False")) { adv(); return { k:"bool", v:c.v === "True" }; }
+      if (c.t === "id" || c.t === "uid") { adv(); return { k:"var", name:c.v }; }
+      if (c.t === "(") return parseParen();
+      if (c.t === "[") return parseBracket();
+      throw new Error(`Parse error: Unexpected token '${c.v}'.`);
+    }
+    function parseParen() {
+      adv();
+      if (match(")")) return { k:"tup", items:[] };
+      if (cur() && cur().t === "op" && SECT_OPS.has(cur().v)) {
+        if (tokens[idx+1] && tokens[idx+1].t === ")") { const op = adv().v; adv(); return { k:"opfn", op }; }
+        if (cur().v !== "-") {
+          const op = adv().v; const r = parseExpr();
+          expect(")", undefined, "Expected ')' after operator section.");
+          return { k:"rsec", op, r };
+        }
+      }
+      const first = parseExpr();
+      if (cur() && cur().t === "op" && SECT_OPS.has(cur().v) && tokens[idx+1] && tokens[idx+1].t === ")") {
+        const op = adv().v; adv(); return { k:"lsec", l:first, op };
+      }
+      if (match(",")) {
+        const items = [first, parseExpr()];
+        while (match(",")) items.push(parseExpr());
+        expect(")", undefined, "Expected ')' to close tuple.");
+        return { k:"tup", items };
+      }
+      expect(")", undefined, "Expected ')' to close group.");
+      return first;
+    }
+    function parseBracket() {
+      adv();
+      if (match("]")) return { k:"list", items:[] };
+      const first = parseExpr();
+      if (match("|")) {
+        const clauses = [];
+        do {
+          if (cur() && cur().t === "id" && tokens[idx+1] && tokens[idx+1].t === "op" && tokens[idx+1].v === "<-") {
+            const name = adv().v; adv(); clauses.push({ gen:true, name, list: parseExpr() });
+          } else {
+            clauses.push({ gen:false, pred: parseExpr() });
+          }
+        } while (match(","));
+        expect("]", undefined, "Expected ']' to close comprehension.");
+        return { k:"comp", out:first, clauses };
+      }
+      if (match("..")) {
+        if (match("]")) return { k:"range", s:first, n:null, e:null };
+        const e = parseExpr(); expect("]", undefined, "Expected ']' after range.");
+        return { k:"range", s:first, n:null, e };
+      }
+      if (match(",")) {
+        const second = parseExpr();
+        if (match("..")) {
+          if (match("]")) return { k:"range", s:first, n:second, e:null };
+          const e = parseExpr(); expect("]", undefined, "Expected ']' after stepped range.");
+          return { k:"range", s:first, n:second, e };
+        }
+        const items = [first, second];
+        while (match(",")) items.push(parseExpr());
+        expect("]", undefined, "Expected ']' to close list.");
+        return { k:"list", items };
+      }
+      expect("]", undefined, "Expected ']' to close list.");
+      return { k:"list", items:[first] };
+    }
+    return { parseExpr, parseBinding, isEnd: () => idx >= tokens.length };
+  }
+
+  let userBindings = {};
+  let steps = 0;
+  const tick = () => { if (++steps > 12000) throw new Error("Evaluation halted: step limit exceeded."); };
+
+  const normList = arr => arr.length && arr.every(x => x.t === "chr") ? { t:"str", v: arr.map(x => x.v).join("") } : { t:"list", v: arr };
+  const asElems = (v, ctx) => {
+    if (v.t === "list") return v.v;
+    if (v.t === "str") return [...v.v].map(c => ({ t:"chr", v:c }));
+    if (v.t === "lazy") throw new Error(`Cannot fully evaluate infinite list in '${ctx}'. Wrap with \`take n\`.`);
+    throw new Error(`Type error: Expected list in '${ctx}'.`);
+  };
+  const numOp = (a, b, fn) => {
+    if ((a.t !== "int" && a.t !== "flt") || (b.t !== "int" && b.t !== "flt")) throw new Error("Type error: Numeric operator expects numbers.");
+    return (a.t === "int" && b.t === "int") ? { t:"int", v: fn(a.v, b.v) } : { t:"flt", v: fn(a.v, b.v) };
+  };
+  const eqVal = (a, b) => {
+    if ((a.t === "int" || a.t === "flt") && (b.t === "int" || b.t === "flt")) return a.v === b.v;
+    if (a.t !== b.t) return false;
+    if (["bool","chr","str"].includes(a.t)) return a.v === b.v;
+    if (a.t === "nothing") return true;
+    if (["just","left","right"].includes(a.t)) return eqVal(a.v, b.v);
+    if (a.t === "list" || a.t === "tup") return a.v.length === b.v.length && a.v.every((x, i) => eqVal(x, b.v[i]));
+    throw new Error("Type error: Values cannot be compared.");
+  };
+  const cmpVal = (a, b) => {
+    if (((a.t === "int" || a.t === "flt") && (b.t === "int" || b.t === "flt")) || (a.t === b.t && ["chr","str","bool"].includes(a.t))) {
+      return a.v < b.v ? -1 : a.v > b.v ? 1 : 0;
+    }
+    throw new Error("Type error: Ordering requires compatible Ord values.");
+  };
+
+  function fmt(v, nested = false) {
+    if (v.t === "int") return String(v.v);
+    if (v.t === "flt") return Number.isInteger(v.v) ? v.v.toFixed(1) : String(v.v);
+    if (v.t === "bool") return v.v ? "True" : "False";
+    if (v.t === "chr") return `'${v.v}'`;
+    if (v.t === "str") return `"${v.v}"`;
+    if (v.t === "list") return `[${v.v.map(x => fmt(x)).join(",")}]`;
+    if (v.t === "lazy") return `[${[0,1,2,3,4,5].map(i => v.s + i * v.step).join(",")},...]`;
+    if (v.t === "tup") return `(${v.v.map(x => fmt(x)).join(",")})`;
+    if (v.t === "nothing") return "Nothing";
+    if (v.t === "just") { const s = `Just ${fmt(v.v, true)}`; return nested ? `(${s})` : s; }
+    if (v.t === "left") { const s = `Left ${fmt(v.v, true)}`; return nested ? `(${s})` : s; }
+    if (v.t === "right") { const s = `Right ${fmt(v.v, true)}`; return nested ? `(${s})` : s; }
+    return `<function ${v.name || "λ"}>`;
+  }
+  function inferType(v) {
+    if (v.t === "int") return "Int";
+    if (v.t === "flt") return "Double";
+    if (v.t === "bool") return "Bool";
+    if (v.t === "chr") return "Char";
+    if (v.t === "str") return "String";
+    if (v.t === "lazy") return "[Int]";
+    if (v.t === "list") return v.v.length ? `[${inferType(v.v[0])}]` : "[a]";
+    if (v.t === "tup") return `(${v.v.map(inferType).join(", ")})`;
+    if (v.t === "nothing") return "Maybe a";
+    if (v.t === "just") { const t = inferType(v.v); return t.includes(" ") ? `Maybe (${t})` : `Maybe ${t}`; }
+    if (v.t === "left") return `Either ${inferType(v.v)} b`;
+    if (v.t === "right") return `Either e ${inferType(v.v)}`;
+    return KNOWN_SIGS[v.name] || "a -> b";
+  }
+
+  function makeFn(name, arity, impl, collected = []) { return { t:"bi", name, arity, impl, collected }; }
+  function makeLam(params, body, env, selfName = null) {
+    if (params.length === 1) return { t:"clo", selfName, param: params[0], body, env };
+    return { t:"clo", selfName, param: params[0], body: { k:"lam", params: params.slice(1), body }, env };
+  }
+  function applyFn(fn, arg) {
+    tick();
+    if (fn.t === "clo") {
+      const nextEnv = { ...fn.env, [fn.param]: arg };
+      if (fn.selfName) nextEnv[fn.selfName] = fn;
+      return ev(fn.body, nextEnv);
+    }
+    if (fn.t === "bi") {
+      const next = fn.collected.concat([arg]);
+      return next.length === fn.arity ? fn.impl(next) : makeFn(fn.name, fn.arity, fn.impl, next);
+    }
+    throw new Error(`Type error: Cannot apply '${fmt(fn)}' as a function.`);
+  }
+  function evFmap(fn, c) {
+    if (c.t === "nothing") return c;
+    if (c.t === "just") return { t:"just", v: applyFn(fn, c.v) };
+    if (c.t === "left") return c;
+    if (c.t === "right") return { t:"right", v: applyFn(fn, c.v) };
+    if (c.t === "list" || c.t === "str") return normList(asElems(c, "fmap").map(x => applyFn(fn, x)));
+    throw new Error("Type error: fmap / <$> expects Maybe, Either, or List.");
+  }
+  function evAp(fc, vc) {
+    if (fc.t === "nothing" || vc.t === "nothing") return { t:"nothing" };
+    if (fc.t === "just" && vc.t === "just") return { t:"just", v: applyFn(fc.v, vc.v) };
+    if (fc.t === "left") return fc;
+    if (fc.t === "right" && vc.t === "left") return vc;
+    if (fc.t === "right" && vc.t === "right") return { t:"right", v: applyFn(fc.v, vc.v) };
+    if (fc.t === "list" && vc.t === "list") {
+      const res = [];
+      for (const f of fc.v) for (const v of vc.v) res.push(applyFn(f, v));
+      return normList(res);
+    }
+    throw new Error("Type error: <*> expects matching Applicatives.");
+  }
+  function evBind(m, fn) {
+    if (m.t === "nothing") return m;
+    if (m.t === "just") {
+      const r = applyFn(fn, m.v);
+      if (r.t === "just" || r.t === "nothing") return r;
+      throw new Error("Type error: Maybe (>>=) callback must return Maybe.");
+    }
+    if (m.t === "left") return m;
+    if (m.t === "right") {
+      const r = applyFn(fn, m.v);
+      if (r.t === "left" || r.t === "right") return r;
+      throw new Error("Type error: Either (>>=) callback must return Either.");
+    }
+    if (m.t === "list") {
+      const out = [];
+      for (const x of m.v) out.push(...asElems(applyFn(fn, x), "list (>>=)"));
+      return normList(out);
+    }
+    throw new Error("Type error: >>= expects Maybe, Either, or List.");
+  }
+  function evBin(op, l, r) {
+    if (op === "$") return applyFn(l, r);
+    if (op === ".") return makeFn("(.)", 1, ([x]) => applyFn(l, applyFn(r, x)));
+    if (op === "+") return numOp(l, r, (a,b) => a + b);
+    if (op === "-") return numOp(l, r, (a,b) => a - b);
+    if (op === "*") return numOp(l, r, (a,b) => a * b);
+    if (op === "/") { if (r.v === 0) throw new Error("Runtime error: Division by zero."); return { t:"flt", v: l.v / r.v }; }
+    if (op === "^") return { t: l.t === "int" ? "int" : "flt", v: Math.pow(l.v, r.v) };
+    if (op === ":") {
+      if (r.t === "str") { if (l.t !== "chr") throw new Error("Type error: Cannot cons non-Char onto String."); return { t:"str", v: l.v + r.v }; }
+      if (r.t === "list") return normList([l, ...r.v]);
+      throw new Error("Type error: Right side of ':' must be a list.");
+    }
+    if (op === "++") {
+      if (l.t === "str" && r.t === "str") return { t:"str", v: l.v + r.v };
+      return normList([...asElems(l, "++"), ...asElems(r, "++")]);
+    }
+    if (op === "==") return { t:"bool", v: eqVal(l, r) };
+    if (op === "/=") return { t:"bool", v: !eqVal(l, r) };
+    if (op === "<") return { t:"bool", v: cmpVal(l, r) < 0 };
+    if (op === "<=") return { t:"bool", v: cmpVal(l, r) <= 0 };
+    if (op === ">") return { t:"bool", v: cmpVal(l, r) > 0 };
+    if (op === ">=") return { t:"bool", v: cmpVal(l, r) >= 0 };
+    if (op === "<$>") return evFmap(l, r);
+    if (op === "<*>") return evAp(l, r);
+    if (op === ">>=") return evBind(l, r);
+    if (op === ">>") return evBind(l, makeFn("const", 1, () => r));
+    throw new Error(`Unsupported operator '${op}'.`);
+  }
+
+  function evZip(a, b) {
+    if (a.t === "lazy") return { t:"list", v: asElems(b, "zip").map((rv, i) => ({ t:"tup", v:[{ t:"int", v: a.s + i * a.step }, rv] })) };
+    if (b.t === "lazy") return { t:"list", v: asElems(a, "zip").map((lv, i) => ({ t:"tup", v:[lv, { t:"int", v: b.s + i * b.step }] })) };
+    const la = asElems(a, "zip"), lb = asElems(b, "zip"), n = Math.min(la.length, lb.length);
+    const out = []; for (let i = 0; i < n; i++) out.push({ t:"tup", v:[la[i], lb[i]] });
+    return { t:"list", v: out };
+  }
+
+  function makeEnv(withUser) {
+    const env = {
+      pi: { t:"flt", v: Math.PI }, otherwise: { t:"bool", v: true }, Nothing: { t:"nothing" },
+      Just: makeFn("Just", 1, ([x]) => ({ t:"just", v:x })),
+      Left: makeFn("Left", 1, ([x]) => ({ t:"left", v:x })),
+      Right: makeFn("Right", 1, ([x]) => ({ t:"right", v:x })),
+      pure: makeFn("pure", 1, ([x]) => ({ t:"just", v:x })),
+      id: makeFn("id", 1, ([x]) => x),
+      const: makeFn("const", 2, ([x]) => x),
+      flip: makeFn("flip", 3, ([f,x,y]) => applyFn(applyFn(f, y), x)),
+      not: makeFn("not", 1, ([b]) => ({ t:"bool", v: !b.v })),
+      even: makeFn("even", 1, ([n]) => ({ t:"bool", v: n.v % 2 === 0 })),
+      odd: makeFn("odd", 1, ([n]) => ({ t:"bool", v: n.v % 2 !== 0 })),
+      abs: makeFn("abs", 1, ([n]) => ({ t:n.t, v: Math.abs(n.v) })),
+      negate: makeFn("negate", 1, ([n]) => ({ t:n.t, v: -n.v })),
+      succ: makeFn("succ", 1, ([n]) => ({ t:"int", v: n.v + 1 })),
+      pred: makeFn("pred", 1, ([n]) => ({ t:"int", v: n.v - 1 })),
+      subtract: makeFn("subtract", 2, ([a,b]) => numOp(b, a, (x,y) => x - y)),
+      div: makeFn("div", 2, ([a,b]) => { if (!b.v) throw new Error("Division by zero."); return { t:"int", v: Math.floor(a.v / b.v) }; }),
+      mod: makeFn("mod", 2, ([a,b]) => { if (!b.v) throw new Error("Division by zero."); return { t:"int", v: ((a.v % b.v) + b.v) % b.v }; }),
+      min: makeFn("min", 2, ([a,b]) => cmpVal(a,b) <= 0 ? a : b),
+      max: makeFn("max", 2, ([a,b]) => cmpVal(a,b) >= 0 ? a : b),
+      fst: makeFn("fst", 1, ([p]) => p.v[0]),
+      snd: makeFn("snd", 1, ([p]) => p.v[1]),
+      head: makeFn("head", 1, ([xs]) => { if (xs.t === "lazy") return { t:"int", v:xs.s }; const e = asElems(xs,"head"); if (!e.length) throw new Error("Prelude.head: empty list"); return e[0]; }),
+      tail: makeFn("tail", 1, ([xs]) => { if (xs.t === "lazy") return { t:"lazy", s: xs.s + xs.step, step: xs.step }; const e = asElems(xs,"tail"); if (!e.length) throw new Error("Prelude.tail: empty list"); return normList(e.slice(1)); }),
+      last: makeFn("last", 1, ([xs]) => { const e = asElems(xs,"last"); if (!e.length) throw new Error("Prelude.last: empty list"); return e[e.length-1]; }),
+      init: makeFn("init", 1, ([xs]) => { const e = asElems(xs,"init"); if (!e.length) throw new Error("Prelude.init: empty list"); return normList(e.slice(0,-1)); }),
+      null: makeFn("null", 1, ([xs]) => ({ t:"bool", v: xs.t === "lazy" ? false : asElems(xs,"null").length === 0 })),
+      length: makeFn("length", 1, ([xs]) => { if (xs.t === "lazy") throw new Error("Cannot compute length of an infinite list."); return { t:"int", v: asElems(xs,"length").length }; }),
+      reverse: makeFn("reverse", 1, ([xs]) => xs.t === "str" ? { t:"str", v:[...xs.v].reverse().join("") } : normList([...asElems(xs,"reverse")].reverse())),
+      take: makeFn("take", 2, ([n, xs]) => {
+        const k = Math.max(0, Math.min(n.v, 500));
+        if (xs.t === "lazy") return { t:"list", v: Array.from({length:k}, (_,i) => ({ t:"int", v: xs.s + i * xs.step })) };
+        if (xs.t === "str") return { t:"str", v: xs.v.slice(0, k) };
+        return normList(asElems(xs,"take").slice(0, k));
+      }),
+      drop: makeFn("drop", 2, ([n, xs]) => {
+        const k = Math.max(0, n.v);
+        if (xs.t === "lazy") return { t:"lazy", s: xs.s + k * xs.step, step: xs.step };
+        if (xs.t === "str") return { t:"str", v: xs.v.slice(k) };
+        return normList(asElems(xs,"drop").slice(k));
+      }),
+      elem: makeFn("elem", 2, ([x, xs]) => ({ t:"bool", v: asElems(xs,"elem").some(y => eqVal(x, y)) })),
+      sum: makeFn("sum", 1, ([xs]) => asElems(xs,"sum").reduce((acc, x) => numOp(acc, x, (a,b) => a+b), { t:"int", v:0 })),
+      product: makeFn("product", 1, ([xs]) => asElems(xs,"product").reduce((acc, x) => numOp(acc, x, (a,b) => a*b), { t:"int", v:1 })),
+      maximum: makeFn("maximum", 1, ([xs]) => asElems(xs,"maximum").reduce((a,b) => cmpVal(a,b) >= 0 ? a : b)),
+      minimum: makeFn("minimum", 1, ([xs]) => asElems(xs,"minimum").reduce((a,b) => cmpVal(a,b) <= 0 ? a : b)),
+      concat: makeFn("concat", 1, ([xs]) => normList(asElems(xs,"concat").flatMap(sub => asElems(sub,"concat")))),
+      zip: makeFn("zip", 2, ([a,b]) => evZip(a,b)),
+      zipWith: makeFn("zipWith", 3, ([f,a,b]) => normList(evZip(a,b).v.map(p => applyFn(applyFn(f, p.v[0]), p.v[1])))),
+      map: makeFn("map", 2, ([f,xs]) => normList(asElems(xs,"map").map(x => applyFn(f, x)))),
+      filter: makeFn("filter", 2, ([p,xs]) => normList(asElems(xs,"filter").filter(x => applyFn(p, x).v === true))),
+      foldl: makeFn("foldl", 3, ([f,z,xs]) => asElems(xs,"foldl").reduce((acc, x) => applyFn(applyFn(f, acc), x), z)),
+      foldr: makeFn("foldr", 3, ([f,z,xs]) => [...asElems(xs,"foldr")].reverse().reduce((acc, x) => applyFn(applyFn(f, x), acc), z)),
+      any: makeFn("any", 2, ([p,xs]) => ({ t:"bool", v: asElems(xs,"any").some(x => applyFn(p,x).v === true) })),
+      all: makeFn("all", 2, ([p,xs]) => ({ t:"bool", v: asElems(xs,"all").every(x => applyFn(p,x).v === true) })),
+      replicate: makeFn("replicate", 2, ([n,x]) => normList(Array.from({length:Math.max(0,Math.min(n.v,200))}, () => x))),
+      repeat: makeFn("repeat", 1, ([x]) => normList(Array.from({length:64}, () => x))),
+      show: makeFn("show", 1, ([x]) => ({ t:"str", v: fmt(x) })),
+      words: makeFn("words", 1, ([s]) => ({ t:"list", v: s.v.trim() ? s.v.trim().split(/\s+/).map(w => ({ t:"str", v:w })) : [] })),
+      unwords: makeFn("unwords", 1, ([xs]) => ({ t:"str", v: asElems(xs,"unwords").map(x => x.v).join(" ") })),
+      fmap: makeFn("fmap", 2, ([f,c]) => evFmap(f,c)),
+      fromMaybe: makeFn("fromMaybe", 2, ([d,m]) => m.t === "just" ? m.v : d),
+      maybe: makeFn("maybe", 3, ([d,f,m]) => m.t === "just" ? applyFn(f, m.v) : d),
+      either: makeFn("either", 3, ([fl,fr,e]) => e.t === "left" ? applyFn(fl, e.v) : applyFn(fr, e.v))
+    };
+    return withUser ? { ...env, ...userBindings } : env;
+  }
+
+  function evComp(outExpr, clauses, i, env) {
+    tick();
+    if (i >= clauses.length) return [ev(outExpr, env)];
+    const cl = clauses[i];
+    if (cl.gen) {
+      const items = asElems(ev(cl.list, env), "comprehension");
+      let acc = [];
+      for (const it of items) acc = acc.concat(evComp(outExpr, clauses, i+1, { ...env, [cl.name]: it }));
+      return acc;
+    }
+    return ev(cl.pred, env).v === true ? evComp(outExpr, clauses, i+1, env) : [];
+  }
+
+  function ev(node, env) {
+    tick();
+    switch (node.k) {
+      case "int": return { t:"int", v:node.v };
+      case "flt": return { t:"flt", v:node.v };
+      case "bool": return { t:"bool", v:node.v };
+      case "chr": return { t:"chr", v:node.v };
+      case "str": return { t:"str", v:node.v };
+      case "var": if (node.name in env) return env[node.name]; throw new Error(`Variable not in scope: '${node.name}'`);
+      case "list": return normList(node.items.map(x => ev(x, env)));
+      case "tup": return { t:"tup", v: node.items.map(x => ev(x, env)) };
+      case "range": {
+        const s = ev(node.s, env).v;
+        const step = node.n ? ev(node.n, env).v - s : 1;
+        if (!node.e) return { t:"lazy", s, step };
+        const end = ev(node.e, env).v;
+        const out = [];
+        for (let cur = s; step > 0 ? cur <= end : cur >= end; cur += step) {
+          out.push({ t:"int", v:cur }); if (out.length > 1000) throw new Error("Range exceeded 1000 elements.");
+        }
+        return { t:"list", v: out };
+      }
+      case "comp": return normList(evComp(node.out, node.clauses, 0, env));
+      case "lam": return makeLam(node.params, node.body, env);
+      case "let": {
+        const loc = { ...env };
+        for (const b of node.bindings) loc[b.name] = b.params.length ? makeLam(b.params, b.body, loc, b.name) : ev(b.body, loc);
+        return ev(node.body, loc);
+      }
+      case "if": return ev(node.cond, env).v ? ev(node.th, env) : ev(node.el, env);
+      case "app": return applyFn(ev(node.fn, env), ev(node.arg, env));
+      case "neg": { const v = ev(node.e, env); return { t:v.t, v:-v.v }; }
+      case "bin":
+        if (node.op === "&&") return { t:"bool", v: ev(node.l, env).v && ev(node.r, env).v };
+        if (node.op === "||") return { t:"bool", v: ev(node.l, env).v || ev(node.r, env).v };
+        return evBin(node.op, ev(node.l, env), ev(node.r, env));
+      case "opfn": return makeFn(`(${node.op})`, 2, ([a,b]) => evBin(node.op, a, b));
+      case "lsec": { const lv = ev(node.l, env); return makeFn(`(${fmt(lv)} ${node.op})`, 1, ([x]) => evBin(node.op, lv, x)); }
+      case "rsec": { const rv = ev(node.r, env); return makeFn(`(${node.op} ${fmt(rv)})`, 1, ([x]) => evBin(node.op, x, rv)); }
+    }
+  }
+
+  function run(raw, stateless = false) {
+    const src = raw.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'").trim();
+    if (!src) return { output:"", type:null, error:false };
+    if (src === ":clear") { userBindings = {}; return { output:"Session bindings cleared.", type:null, error:false }; }
+    if (src === ":help") return { output:"Commands: :t <expr>, :clear, let x = ...", type:null, error:false };
+    if (src.startsWith(":t ") || src.startsWith(":type ")) {
+      const target = src.replace(/^:t(ype)?\s+/, "").trim();
+      if (KNOWN_SIGS[target]) return { output:`${target} :: ${KNOWN_SIGS[target]}`, type:KNOWN_SIGS[target], error:false };
+      const r = run(target, stateless);
+      return r.error ? r : { output:`${target} :: ${r.type || "a"}`, type:r.type, error:false };
+    }
+    steps = 0;
+    try {
+      const toks = tokenize(src);
+      const p = parse(toks);
+      if (!stateless && toks[0] && toks[0].t === "kw" && toks[0].v === "let" && !toks.some(t => t.t === "kw" && t.v === "in")) {
+        toks.shift();
+        const p2 = parse(toks);
+        const b = p2.parseBinding();
+        const env = makeEnv(true);
+        const val = b.params.length ? makeLam(b.params, b.body, env, b.name) : ev(b.body, env);
+        userBindings[b.name] = val;
+        return { output:`${b.name} = ${fmt(val)}`, type:inferType(val), error:false };
+      }
+      const ast = p.parseExpr();
+      if (!p.isEnd()) throw new Error("Parse error: Unexpected trailing tokens.");
+      const val = ev(ast, makeEnv(!stateless));
+      return { output:fmt(val), type:inferType(val), error:false };
+    } catch (e) {
+      return { output: e.message || String(e), type:null, error:true };
+    }
+  }
+  return { run, reset: () => { userBindings = {}; } };
+})();
+
+// ==================== 3. SYNTAX HIGHLIGHTER & DIAGRAMS ====================
+const escHtml = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function highlightHaskell(code) {
+  const KWS = new Set(["let","in","if","then","else","case","of","where","do","data","type","newtype","deriving","otherwise"]);
+  return code.split("\n").map(line => {
+    let out = "", i = 0;
+    while (i < line.length) {
+      const c = line[i];
+      if (c === "-" && line[i+1] === "-") { out += `<span class="syn-cm">${escHtml(line.slice(i))}</span>`; break; }
+      if (c === "\"") {
+        let j = i + 1;
+        while (j < line.length) { if (line[j] === "\\") j += 2; else if (line[j] === "\"") { j++; break; } else j++; }
+        out += `<span class="syn-str">${escHtml(line.slice(i, j))}</span>`; i = j; continue;
+      }
+      if (c === "'" && line[i+2] === "'") {
+        out += `<span class="syn-str">${escHtml(line.slice(i, i+3))}</span>`; i += 3; continue;
+      }
+      if (c === "`") {
+        let j = i + 1; while (j < line.length && line[j] !== "`") j++; if (j < line.length) j++;
+        out += `<span class="syn-op">${escHtml(line.slice(i, j))}</span>`; i = j; continue;
+      }
+      if (/[0-9]/.test(c)) {
+        let j = i; while (j < line.length && /[0-9.]/.test(line[j]) && !(line[j]==="." && line[j+1]===".")) j++;
+        out += `<span class="syn-num">${escHtml(line.slice(i, j))}</span>`; i = j; continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i; while (j < line.length && /[A-Za-z0-9_']/.test(line[j])) j++;
+        const w = line.slice(i, j);
+        if (KWS.has(w)) out += `<span class="syn-kw">${escHtml(w)}</span>`;
+        else if (/[A-Z]/.test(w[0])) out += `<span class="syn-ty">${escHtml(w)}</span>`;
+        else out += escHtml(w);
+        i = j; continue;
+      }
+      if ("+-*/:<>=|&$\\.^!".includes(c)) {
+        let j = i; while (j < line.length && "+-*/:<>=|&$\\.^!".includes(line[j])) j++;
+        out += `<span class="syn-op">${escHtml(line.slice(i, j))}</span>`; i = j; continue;
+      }
+      out += escHtml(c); i++;
+    }
+    return out;
+  }).join("\n");
+}
+
+function renderCodeBlock(code, title = "Haskell", output = null, tryExpr = null) {
+  const tryBtn = tryExpr ? `<button onclick='openInGhci(${JSON.stringify(tryExpr)})' class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#5EEAD4]/15 text-[#5EEAD4] hover:bg-[#5EEAD4]/25">▶ Try in GHCi</button>` : "";
+  const outBar = output ? `<div class="px-3 py-2 text-xs font-mono-code bg-[#11131D] border-t border-[#2B3048] flex gap-1.5"><span class="text-[#C792EA] font-bold">λ&gt;</span><span class="text-[#5EEAD4]">${escHtml(output)}</span></div>` : "";
+  return `
+    <div class="code-surface rounded-2xl overflow-hidden">
+      <div class="code-header px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="flex gap-1"><span class="w-2 h-2 rounded-full bg-[#FF5F56]"></span><span class="w-2 h-2 rounded-full bg-[#FFBD2E]"></span><span class="w-2 h-2 rounded-full bg-[#27C93F]"></span></div>
+          <span class="text-[11px] font-mono-code text-[#7A829E]">${escHtml(title)}</span>
+        </div>
+        ${tryBtn}
+      </div>
+      <pre class="p-3 text-xs leading-relaxed font-mono-code overflow-x-auto">${highlightHaskell(code)}</pre>
+      ${outBar}
+    </div>`;
+}
+
+function renderDiagram(kind, color) {
+  const titles = {
+    expressionEval:"Pure Function Pipeline", consCells:"Linked Cons Cells (:)",
+    recursionTrace:"Recursive Call Unfolding", hofPipeline:"Higher-Order Data Pipeline",
+    maybeBox:"Safe Algebraic Container", functorMonad:"Functor fmap vs Monad >>="
+  };
+  let body = "";
+  if (kind === "expressionEval") {
+    body = `<div class="flex items-center justify-between gap-2 text-center font-mono-code">
+      <div class="bg-white border border-[#6C5CE7] rounded-xl px-3 py-2"><div class="font-extrabold text-sm">6</div><div class="text-[10px] text-[#6C5CE7]">Int</div></div>
+      <span class="font-bold text-[#6C5CE7]">→</span>
+      <div class="bg-[#151824] text-white rounded-xl px-3 py-2 flex-1"><div class="text-xs font-bold">double x = x * 2</div><div class="text-[10px] text-[#5EEAD4]">Pure · Deterministic</div></div>
+      <span class="font-bold text-[#10B981]">→</span>
+      <div class="bg-[#10B981]/15 border border-[#10B981] rounded-xl px-3 py-2"><div class="font-extrabold text-sm">12</div><div class="text-[10px] text-[#059669]">Int</div></div>
+    </div>`;
+  } else if (kind === "consCells") {
+    body = `<div class="flex items-center gap-1.5 overflow-x-auto font-mono-code py-1">
+      ${[1,2,3].map(n => `<div class="inline-flex rounded-lg overflow-hidden border border-[#0EA5E9]"><span class="bg-[#0EA5E9] text-white px-2.5 py-1.5 font-extrabold text-xs">${n}</span><span class="bg-white text-[#0EA5E9] px-2 py-1.5 font-extrabold text-xs">:</span></div><span class="text-[#0EA5E9] font-bold text-xs">→</span>`).join("")}
+      <span class="bg-white border border-dashed border-[#CBD5E1] rounded-lg px-2.5 py-1.5 font-extrabold text-xs">[]</span>
+    </div><p class="text-[11px] text-[#626780] mt-1.5"><code>[1,2,3]</code> is literally <code>1 : (2 : (3 : []))</code>.</p>`;
+  } else if (kind === "recursionTrace") {
+    body = `<div class="space-y-1.5 font-mono-code text-xs">
+      <div class="bg-white rounded-lg px-2.5 py-1.5 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] text-[10px] font-bold">1</span><strong>fact 4</strong> → <span class="text-[#626780]">4 * fact 3</span></div>
+      <div class="bg-white rounded-lg px-2.5 py-1.5 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] text-[10px] font-bold">2</span><strong>fact 3</strong> → <span class="text-[#626780]">3 * fact 2</span></div>
+      <div class="bg-white rounded-lg px-2.5 py-1.5 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-[#10B981] text-white text-[10px] font-bold">Base</span><strong>fact 0</strong> → <span class="text-[#059669] font-bold">1 ⇒ unwinds to 24</span></div>
+    </div>`;
+  } else if (kind === "hofPipeline") {
+    body = `<div class="flex items-center gap-1.5 overflow-x-auto font-mono-code text-center">
+      <div class="bg-white border border-[#E3E0F0] rounded-xl px-2.5 py-1.5 shrink-0"><div class="text-[10px] text-[#626780]">Input</div><div class="text-xs font-extrabold">[1..6]</div></div>
+      <span class="text-[#D97706] font-bold">›</span>
+      <div class="bg-white border border-[#0EA5E9]/40 rounded-xl px-2.5 py-1.5 shrink-0"><div class="text-[10px] text-[#0EA5E9] font-bold">filter even</div><div class="text-xs font-extrabold">[2,4,6]</div></div>
+      <span class="text-[#D97706] font-bold">›</span>
+      <div class="bg-white border border-[#F59E0B]/40 rounded-xl px-2.5 py-1.5 shrink-0"><div class="text-[10px] text-[#D97706] font-bold">map (*2)</div><div class="text-xs font-extrabold">[4,8,12]</div></div>
+      <span class="text-[#D97706] font-bold">›</span>
+      <div class="bg-white border border-[#10B981]/50 rounded-xl px-2.5 py-1.5 shrink-0"><div class="text-[10px] text-[#059669] font-bold">sum</div><div class="text-xs font-extrabold">24</div></div>
+    </div>`;
+  } else if (kind === "maybeBox") {
+    body = `<div class="grid grid-cols-2 gap-2.5 text-center">
+      <div class="bg-white border-2 border-[#10B981] rounded-xl py-2.5 px-2"><div class="font-mono-code font-extrabold text-sm text-[#059669]">Just 42</div><div class="text-[11px] text-[#626780]">Present Value</div></div>
+      <div class="bg-white border-2 border-dashed border-[#EF4444]/60 rounded-xl py-2.5 px-2"><div class="font-mono-code font-extrabold text-sm text-[#EF4444]">Nothing</div><div class="text-[11px] text-[#626780]">Safe Absence</div></div>
+    </div>`;
+  } else {
+    body = `<div class="space-y-1.5 font-mono-code text-xs">
+      <div class="bg-white rounded-xl px-2.5 py-2 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-[#0EA5E9] text-white font-bold text-[10px]">&lt;$&gt;</span><span>fmap (+10) (Just 5) ⇒ <strong>Just 15</strong></span></div>
+      <div class="bg-white rounded-xl px-2.5 py-2 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-[#4F46E5] text-white font-bold text-[10px]">&gt;&gt;=</span><span>Just 5 &gt;&gt;= safeDiv 10 ⇒ <strong>Just 2</strong></span></div>
+    </div>`;
+  }
+  return `<div class="rounded-2xl p-3.5 bg-[#EFEDF8] border border-[#6C5CE7]/20 space-y-2">
+    <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${color}">👁 Visual Model · ${titles[kind]}</div>
+    ${body}
+  </div>`;
+}
+
+// ==================== 4. APP STATE ====================
+const state = {
+  tab: "learn",
+  moduleFilter: null,
+  xp: 0,
+  streak: 1,
+  dailyGoal: 60,
+  stars: {},
+  mistakes: new Set(),
+  bestSprint: 0,
+  ghciRuns: 0,
+  solvedChallenges: new Set(),
+  ghciSubMode: "repl",
+  ghciInput: "map (*2) $ filter even [1..10]",
+  ghciLog: [{ input:"map (*2) $ filter even [1..6]", output:"[4,8,12]", type:"[Int]", error:false }],
+  selectedChallengeId: CHALLENGES[0].id,
+  challengeCode: CHALLENGES[0].starter,
+  challengeResult: null,
+  showChallengeHint: false,
+  refSearch: "",
+  refCat: "All",
+  quiz: null,
+  sprintInterval: null
+};
+
+const allExercises = () => LESSONS.flatMap(l => l.exercises.map(e => ({ ...e, module: l.module, lessonId: l.id })));
+
+function getRank(xp) {
+  const ranks = [
+    { lv:1, name:"Lambda Novice", min:0, next:150 },
+    { lv:2, name:"Expression Crafter", min:150, next:380 },
+    { lv:3, name:"List Alchemist", min:380, next:700 },
+    { lv:4, name:"Recursion Sage", min:700, next:1150 },
+    { lv:5, name:"Type Architect", min:1150, next:1700 },
+    { lv:6, name:"Monad Master", min:1700, next:2500 }
+  ];
+  return ranks.reduce((acc, r) => xp >= r.min ? r : acc, ranks[0]);
+}
+
+function getUnlockedBadges() {
+  const done = Object.values(state.stars).filter(s => s > 0).length;
+  const s = new Set();
+  if (done >= 1) s.add("first_lesson");
+  if (Object.values(state.stars).some(v => v >= 3)) s.add("pure_perfect");
+  if (state.ghciRuns >= 5) s.add("ghci_tinkerer");
+  if (state.solvedChallenges.size >= 3) s.add("challenge_solver");
+  if (state.bestSprint >= 5) s.add("type_sprinter");
+  if (LESSONS.filter(l => l.module === "monads").some(l => (state.stars[l.id] || 0) > 0)) s.add("monad_fan");
+  return s;
+}
+
+function updateHeader() {
+  document.getElementById("topXP").textContent = state.xp;
+  document.getElementById("topStreak").textContent = state.streak;
+  const titles = {
+    learn: ["LambdaPath", "Zero-to-Monad Haskell Path"],
+    ghci: ["GHCi Sandbox", "Live Haskell Evaluator"],
+    practice: ["Practice", "Type Sprint & Mistake Clinic"],
+    reference: ["Cheat Sheet", "Haskell Syntax & Prelude"],
+    profile: ["Profile", `${getRank(state.xp).name} · Level ${getRank(state.xp).lv}`]
+  };
+  document.getElementById("headerTitle").textContent = titles[state.tab][0];
+  document.getElementById("headerSub").textContent = titles[state.tab][1];
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    const active = b.id === "tab-" + state.tab;
+    b.style.color = active ? "#6C5CE7" : "#626780";
+    b.style.background = active ? "#EFEDF8" : "transparent";
+  });
+}
+
+function switchTab(t) {
+  state.tab = t;
+  updateHeader();
+  renderScreen();
+}
+
+function openInGhci(expr) {
+  closeModal();
+  state.tab = "ghci";
+  state.ghciSubMode = "repl";
+  state.ghciInput = expr;
+  updateHeader();
+  runGhci();
+}
+
+// ==================== 5. SCREEN RENDERERS ====================
+function renderScreen() {
+  const el = document.getElementById("appScreen");
+  if (state.tab === "learn") el.innerHTML = renderLearnTab();
+  else if (state.tab === "ghci") el.innerHTML = renderGhciTab();
+  else if (state.tab === "practice") el.innerHTML = renderPracticeTab();
+  else if (state.tab === "reference") el.innerHTML = renderReferenceTab();
+  else el.innerHTML = renderProfileTab();
+}
+
+function renderLearnTab() {
+  const next = LESSONS.find(l => !(state.stars[l.id] > 0)) || LESSONS[0];
+  const nextMod = MODULES.find(m => m.id === next.module);
+  const dailyPct = Math.min(100, Math.round((state.xp / state.dailyGoal) * 100));
+  const mods = state.moduleFilter ? MODULES.filter(m => m.id === state.moduleFilter) : MODULES;
+
+  return `
+    <!-- Continue Hero -->
+    <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 shadow-xs space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wide" style="color:${nextMod.color}">Up Next · Lesson ${next.number} of ${LESSONS.length}</div>
+          <div class="text-lg font-extrabold leading-snug mt-0.5">${escHtml(next.title)}</div>
+          <div class="text-xs text-[#626780] mt-0.5">${escHtml(next.subtitle)}</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold font-mono-code bg-[#EFEDF8] text-[#6C5CE7] shrink-0">+${next.xp} XP</span>
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] font-bold text-[#626780] mb-1">
+          <span>Daily Goal: ${state.xp} / ${state.dailyGoal} XP</span>
+          <span style="color:${nextMod.color}">${dailyPct}%</span>
+        </div>
+        <div class="h-2 bg-[#EFEDF8] rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all" style="width:${Math.max(4, dailyPct)}%; background:${nextMod.color}"></div>
+        </div>
+      </div>
+      <button onclick="openLessonBriefing('${next.id}')" class="tactile-btn w-full py-3 rounded-2xl text-white text-sm font-extrabold" style="background:${nextMod.color}; box-shadow:0 4px 0 ${nextMod.deep}">
+        Open Lesson ${next.number} →
+      </button>
+    </div>
+
+    <!-- Module Filter Strip -->
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+      <button onclick="setModFilter(null)" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border ${state.moduleFilter === null ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]' : 'bg-white text-[#191B2A] border-[#E3E0F0]'}">All 6 Modules</button>
+      ${MODULES.map(m => `<button onclick="setModFilter('${m.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border" style="${state.moduleFilter === m.id ? `background:${m.color};color:#fff;border-color:${m.color}` : 'background:#fff;color:#191B2A;border-color:#E3E0F0'}">${m.order}. ${m.title}</button>`).join("")}
+    </div>
+
+    <!-- Module Cards -->
+    ${mods.map(m => {
+      const mLessons = LESSONS.filter(l => l.module === m.id);
+      const doneCount = mLessons.filter(l => (state.stars[l.id] || 0) > 0).length;
+      return `
+        <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-mono-code font-extrabold text-sm shrink-0" style="background:linear-gradient(135deg,${m.color},${m.deep})">${m.icon}</div>
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${m.color}">Module ${m.order} · ${doneCount}/${mLessons.length} Completed</div>
+              <div class="text-base font-extrabold">${m.title}</div>
+              <div class="text-xs text-[#626780] truncate">${m.subtitle}</div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${mLessons.map(l => {
+              const st = state.stars[l.id] || 0;
+              return `
+                <button onclick="openLessonBriefing('${l.id}')" class="w-full text-left p-3 rounded-2xl border flex items-center gap-3 transition hover:brightness-98" style="background:${st > 0 ? m.color + '10' : '#F6F6FB'}; border-color:${st > 0 ? m.color + '44' : '#E3E0F0'}">
+                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0" style="background:${st > 0 ? m.color : m.color + '20'}; color:${st > 0 ? '#fff' : m.color}">${st > 0 ? '✓' : l.number}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-extrabold truncate">${escHtml(l.title)}</div>
+                    <div class="text-[11px] text-[#626780]">${l.mins} min · ${l.exercises.length} challenges · +${l.xp} XP</div>
+                  </div>
+                  <div class="text-xs tracking-tight shrink-0">${[1,2,3].map(i => `<span style="color:${i <= st ? '#F59E0B' : '#CBD5E1'}">★</span>`).join("")}</div>
+                </button>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }).join("")}
+  `;
+}
+
+function setModFilter(id) { state.moduleFilter = id; renderScreen(); }
+
+function renderGhciTab() {
+  const seg = `
+    <div class="grid grid-cols-2 gap-1 p-1 bg-[#E9E6F7] rounded-2xl text-xs font-extrabold">
+      <button onclick="setGhciSub('repl')" class="py-2 rounded-xl transition ${state.ghciSubMode === 'repl' ? 'bg-white text-[#6C5CE7] shadow-xs' : 'text-[#626780]'}">λ&gt; Mini-GHCi REPL</button>
+      <button onclick="setGhciSub('challenges')" class="py-2 rounded-xl transition ${state.ghciSubMode === 'challenges' ? 'bg-white text-[#6C5CE7] shadow-xs' : 'text-[#626780]'}">🎯 Challenges (${state.solvedChallenges.size}/${CHALLENGES.length})</button>
+    </div>`;
+
+  if (state.ghciSubMode === "repl") {
+    const tokens = ["->","<-","::","\\","++",":","$",".","<$>","<*>",">>=","[1..10]",":t "];
+    return seg + `
+      <div class="code-surface rounded-2xl overflow-hidden">
+        <div class="code-header px-3 py-2 flex items-center justify-between">
+          <span class="text-[11px] font-mono-code text-[#7A829E]">Mini-GHCi 9.8 · Live Evaluator</span>
+          <button onclick="clearGhci()" class="text-[11px] font-bold text-[#38BDF8]">Clear</button>
+        </div>
+        <div class="p-3 space-y-2.5 max-h-56 overflow-y-auto font-mono-code text-xs">
+          ${state.ghciLog.length === 0 ? `<div class="text-[#7A829E]">Type any Haskell expression, recursive let binding, or :t map.</div>` :
+            state.ghciLog.slice(-10).map(e => `
+              <div>
+                <div class="flex gap-1.5"><span class="text-[#C792EA] font-bold">λ&gt;</span><span>${highlightHaskell(e.input)}</span></div>
+                <div class="pl-5 mt-0.5 flex items-start justify-between gap-2">
+                  <span class="${e.error ? 'text-[#FCA5A5]' : 'text-[#86EFAC] font-semibold'}">${escHtml(e.output)}</span>
+                  ${!e.error && e.type ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#5EEAD4]/15 text-[#5EEAD4] shrink-0">:: ${escHtml(e.type)}</span>` : ""}
+                </div>
+              </div>`).join("")}
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E3E0F0] rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center gap-2 bg-[#F6F6FB] border border-[#E3E0F0] rounded-xl px-3 py-2">
+          <span class="font-mono-code font-extrabold text-[#6C5CE7]">λ&gt;</span>
+          <input id="ghciInputBox" value="${escHtml(state.ghciInput)}" oninput="state.ghciInput=this.value" onkeydown="if(event.key==='Enter')runGhci()" placeholder="e.g. map (*2) [1..5]" class="flex-1 bg-transparent outline-none text-xs font-mono-code font-semibold text-[#191B2A]" />
+        </div>
+        <button onclick="runGhci()" class="tactile-btn w-full py-2.5 rounded-xl bg-[#6C5CE7] text-white text-xs font-extrabold" style="box-shadow:0 4px 0 #4E3EC2">▶ Evaluate Expression</button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#626780]">Quick Haskell Symbols</div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          ${tokens.map(t => `<button onclick='insertGhciTok(${JSON.stringify(t)})' class="px-2.5 py-1.5 rounded-lg bg-white border border-[#E3E0F0] font-mono-code text-xs font-bold text-[#4E3EC2] shrink-0">${escHtml(t)}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#626780]">One-Tap Examples</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${GHCI_EXAMPLES.map(ex => `<button onclick='runGhciExample(${JSON.stringify(ex.expr)})' class="px-2.5 py-1.5 rounded-full bg-white border border-[#E3E0F0] text-[11px] font-bold text-[#191B2A] hover:border-[#6C5CE7]">✦ ${escHtml(ex.title)}</button>`).join("")}
+        </div>
+      </div>`;
+  } else {
+    const ch = CHALLENGES.find(c => c.id === state.selectedChallengeId) || CHALLENGES[0];
+    const mod = MODULES.find(m => m.id === ch.module);
+    const solved = state.solvedChallenges.has(ch.id);
+    return seg + `
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        ${CHALLENGES.map(c => {
+          const isSel = c.id === ch.id;
+          const isOk = state.solvedChallenges.has(c.id);
+          return `<button onclick="selectChallenge('${c.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border" style="${isSel ? `background:${mod.color};color:#fff;border-color:${mod.color}` : 'background:#fff;color:#191B2A;border-color:#E3E0F0'}">${isOk ? '✓ ' : ''}${escHtml(c.title)}</button>`;
+        }).join("")}
+      </div>
+
+      <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full" style="background:${mod.color}20;color:${mod.color}">${ch.diff} · ${mod.title}</span>
+          ${solved ? `<span class="text-xs font-extrabold text-[#059669]">✓ Solved</span>` : ""}
+        </div>
+        <div class="text-base font-extrabold">${escHtml(ch.title)}</div>
+        <p class="text-xs text-[#626780] leading-relaxed">${escHtml(ch.prompt)}</p>
+        <div class="text-xs font-bold text-[#626780]">Expected: <code class="font-mono-code bg-[#EFEDF8] text-[#4E3EC2] px-2 py-0.5 rounded-md">${escHtml(ch.expected)}</code></div>
+        <div class="code-surface rounded-xl p-2.5">
+          <input id="challengeInputBox" value="${escHtml(state.challengeCode)}" oninput="state.challengeCode=this.value" onkeydown="if(event.key==='Enter')checkChallenge()" class="w-full bg-[#1D2133] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white outline-none" />
+        </div>
+        <button onclick="checkChallenge()" class="tactile-btn w-full py-2.5 rounded-xl text-white text-xs font-extrabold" style="background:${mod.color}; box-shadow:0 4px 0 ${mod.deep}">▶ Run & Verify Solution</button>
+        ${state.challengeResult ? `
+          <div class="p-3 rounded-xl text-xs font-semibold ${state.challengeResult.passed ? 'bg-[#10B981]/15 text-[#059669]' : 'bg-[#EF4444]/12 text-[#DC2626]'}">
+            <div class="font-extrabold">${state.challengeResult.passed ? '🎉 Challenge Passed! (+35 XP)' : 'Not quite yet'}</div>
+            <div class="font-mono-code mt-1">Got: ${escHtml(state.challengeResult.output)}</div>
+          </div>` : ""}
+        <div class="flex justify-between text-xs font-bold pt-1">
+          <button onclick="state.showChallengeHint=!state.showChallengeHint;renderScreen()" class="text-[#D97706]">💡 ${state.showChallengeHint ? 'Hide Hint' : 'Hint'}</button>
+          <button onclick="loadChallengeSolution()" class="text-[#6C5CE7]">✨ Load Solution</button>
+        </div>
+        ${state.showChallengeHint ? `<div class="p-2.5 rounded-xl bg-[#FEF3C7] text-xs text-[#92400E]">${escHtml(ch.hint)}</div>` : ""}
+      </div>`;
+  }
+}
+
+function setGhciSub(m) { state.ghciSubMode = m; renderScreen(); }
+function clearGhci() { state.ghciLog = []; MiniGHCi.reset(); renderScreen(); }
+function insertGhciTok(tok) {
+  if (tok === ":t ") state.ghciInput = ":t " + state.ghciInput;
+  else state.ghciInput = (state.ghciInput && !state.ghciInput.endsWith(" ") ? state.ghciInput + " " : state.ghciInput) + tok;
+  renderScreen();
+  const inp = document.getElementById("ghciInputBox"); if (inp) inp.focus();
+}
+function runGhciExample(expr) { state.ghciInput = expr; runGhci(); }
+function runGhci() {
+  const res = MiniGHCi.run(state.ghciInput);
+  if (!state.ghciInput.trim()) return;
+  state.ghciLog.push({ input: state.ghciInput.trim(), ...res });
+  state.ghciRuns++;
+  updateHeader();
+  renderScreen();
+}
+function selectChallenge(id) {
+  const ch = CHALLENGES.find(c => c.id === id);
+  state.selectedChallengeId = id; state.challengeCode = ch.starter; state.challengeResult = null; state.showChallengeHint = false;
+  renderScreen();
+}
+function loadChallengeSolution() {
+  const ch = CHALLENGES.find(c => c.id === state.selectedChallengeId);
+  state.challengeCode = ch.solution; renderScreen();
+}
+function checkChallenge() {
+  const ch = CHALLENGES.find(c => c.id === state.selectedChallengeId);
+  const res = MiniGHCi.run(state.challengeCode, true);
+  const passed = !res.error && res.output.trim() === ch.expected.trim();
+  state.challengeResult = { output: res.output, passed };
+  state.ghciRuns++;
+  if (passed && !state.solvedChallenges.has(ch.id)) {
+    state.solvedChallenges.add(ch.id);
+    state.xp += 35;
+  }
+  updateHeader();
+  renderScreen();
+}
+
+function renderPracticeTab() {
+  const mCount = state.mistakes.size;
+  return `
+    <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-3">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center text-xl shrink-0">⚡</div>
+        <div>
+          <div class="text-[10px] font-extrabold uppercase text-[#D97706]">Timed Blitz</div>
+          <div class="text-base font-extrabold">60s Type & Eval Sprint</div>
+          <div class="text-xs text-[#626780]">Rapid-fire GHCi outputs, polymorphic signatures, and type bugs.</div>
+        </div>
+      </div>
+      <div class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">🏆 Personal Best: ${state.bestSprint} pts</div>
+      <button onclick="startQuiz('sprint')" class="tactile-btn w-full py-3 rounded-2xl bg-[#F59E0B] text-white text-sm font-extrabold" style="box-shadow:0 4px 0 #D97706">⏱ Start 60-Second Sprint</button>
+    </div>
+
+    <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl ${mCount ? 'bg-[#FEE2E2] text-[#EF4444]' : 'bg-[#D1FAE5] text-[#059669]'} flex items-center justify-center text-xl shrink-0">${mCount ? '🩺' : '🛡️'}</div>
+        <div>
+          <div class="text-base font-extrabold">Mistake Clinic</div>
+          <div class="text-xs text-[#626780]">${mCount ? `${mCount} missed question(s) queued for review.` : 'Zero mistakes queued! Run a mixed refresher anytime.'}</div>
+        </div>
+      </div>
+      <button onclick="startQuiz('mistakes')" class="tactile-btn w-full py-2.5 rounded-2xl text-white text-xs font-extrabold" style="background:${mCount ? '#EF4444' : '#10B981'}; box-shadow:0 4px 0 ${mCount ? '#DC2626' : '#059669'}">${mCount ? `Clear ${mCount} Queued Mistake(s)` : 'Run Mixed Refresher'}</button>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#626780]">Focused Topic Drills</div>
+      <div class="grid grid-cols-2 gap-2.5">
+        ${MODULES.map(m => `
+          <button onclick="startQuiz('drill','${m.id}')" class="bg-white border border-[#E3E0F0] rounded-2xl p-3 text-left space-y-2 hover:border-[#6C5CE7]">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-xl text-white font-mono-code font-bold text-xs flex items-center justify-center" style="background:${m.color}">${m.icon}</span>
+              <span class="text-xs font-bold" style="color:${m.color}">▶</span>
+            </div>
+            <div class="text-xs font-extrabold">${m.title}</div>
+          </button>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderReferenceTab() {
+  const cats = ["All","Basics","Types","Lists","Patterns","HOFs","ADTs","Monads"];
+  const q = state.refSearch.trim().toLowerCase();
+  const items = CHEATSHEET.filter(it => (state.refCat === "All" || it.cat === state.refCat) &&
+    (!q || it.title.toLowerCase().includes(q) || it.summary.toLowerCase().includes(q) || it.code.toLowerCase().includes(q) || it.sig.toLowerCase().includes(q)));
+
+  return `
+    <div class="bg-white border border-[#E3E0F0] rounded-2xl px-3 py-2 flex items-center gap-2">
+      <span>🔍</span>
+      <input value="${escHtml(state.refSearch)}" oninput="state.refSearch=this.value;renderScreen()" placeholder="Search fmap, foldr, Maybe, >>= ..." class="flex-1 text-xs bg-transparent outline-none font-semibold" />
+    </div>
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+      ${cats.map(c => `<button onclick="state.refCat='${c}';renderScreen()" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 border ${state.refCat===c ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]' : 'bg-white border-[#E3E0F0]'}">${c}</button>`).join("")}
+    </div>
+    <div class="space-y-3">
+      ${items.map(it => `
+        <div class="bg-white border border-[#E3E0F0] rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#EFEDF8] text-[#6C5CE7]">${it.cat}</span>
+            <span class="text-sm font-extrabold">${escHtml(it.title)}</span>
+          </div>
+          <div class="text-[11px] font-mono-code font-bold text-[#4E3EC2] bg-[#EFEDF8] px-2.5 py-1 rounded-lg">${escHtml(it.sig)}</div>
+          <p class="text-xs text-[#626780]">${escHtml(it.summary)}</p>
+          ${renderCodeBlock(it.code, "Reference.hs", it.out, it.tryGhci)}
+        </div>`).join("")}
+    </div>`;
+}
+
+function renderProfileTab() {
+  const rank = getRank(state.xp);
+  const pct = Math.min(100, Math.round(((state.xp - rank.min) / Math.max(1, rank.next - rank.min)) * 100));
+  const doneCount = Object.values(state.stars).filter(s => s > 0).length;
+  const unlocked = getUnlockedBadges();
+
+  return `
+    <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-3">
+      <div class="flex items-center gap-3">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl font-mono-code font-extrabold" style="background:linear-gradient(135deg,#241B54,#6C5CE7)">λ</div>
+        <div>
+          <div class="text-lg font-extrabold">Lambda Learner</div>
+          <div class="text-xs font-bold text-[#6C5CE7]">Level ${rank.lv} · ${rank.name}</div>
+        </div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1">
+          <span class="font-mono-code">${state.xp} XP</span>
+          <span class="text-[#626780]">Next: ${rank.next} XP</span>
+        </div>
+        <div class="h-2.5 bg-[#EFEDF8] rounded-full overflow-hidden">
+          <div class="h-full rounded-full" style="width:${Math.max(5,pct)}%; background:linear-gradient(90deg,#6C5CE7,#0EA5E9)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="bg-white border border-[#E3E0F0] rounded-2xl py-3"><div class="text-lg font-extrabold text-[#6C5CE7]">${doneCount}/${LESSONS.length}</div><div class="text-[11px] text-[#626780]">Lessons</div></div>
+      <div class="bg-white border border-[#E3E0F0] rounded-2xl py-3"><div class="text-lg font-extrabold text-[#0EA5E9]">${state.ghciRuns}</div><div class="text-[11px] text-[#626780]">GHCi Runs</div></div>
+      <div class="bg-white border border-[#E3E0F0] rounded-2xl py-3"><div class="text-lg font-extrabold text-[#10B981]">${state.solvedChallenges.size}/${CHALLENGES.length}</div><div class="text-[11px] text-[#626780]">Challenges</div></div>
+    </div>
+
+    <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-2.5">
+      <div class="text-sm font-extrabold">Curriculum Mastery</div>
+      ${MODULES.map(m => {
+        const ls = LESSONS.filter(l => l.module === m.id);
+        const p = Math.round((ls.filter(l => (state.stars[l.id]||0) > 0).length / ls.length) * 100);
+        return `<div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>${m.order}. ${m.title}</span><span style="color:${m.color}">${p}%</span></div>
+          <div class="h-2 bg-[#EFEDF8] rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${p}%;background:${m.color}"></div></div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="bg-white border border-[#E3E0F0] rounded-3xl p-4 space-y-2.5">
+      <div class="flex justify-between items-center"><span class="text-sm font-extrabold">Achievements</span><span class="text-xs font-mono-code font-bold text-[#6C5CE7]">${unlocked.size}/${BADGES.length}</span></div>
+      <div class="grid grid-cols-2 gap-2">
+        ${BADGES.map(b => {
+          const ok = unlocked.has(b.id);
+          return `<div class="p-2.5 rounded-2xl border ${ok ? 'bg-[#EFEDF8] border-[#6C5CE7]/40' : 'bg-[#F6F6FB] border-[#E3E0F0] opacity-65'}">
+            <div class="text-lg">${b.icon}</div>
+            <div class="text-xs font-extrabold mt-0.5">${b.title}</div>
+            <div class="text-[10px] text-[#626780]">${b.sub}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+
+// ==================== 6. LESSON BRIEFING & QUIZ ENGINE ====================
+function openModal(html) {
+  document.getElementById("modalCard").innerHTML = html;
+  document.getElementById("modalRoot").classList.remove("hidden");
+}
+function closeModal() {
+  if (state.sprintInterval) { clearInterval(state.sprintInterval); state.sprintInterval = null; }
+  document.getElementById("modalRoot").classList.add("hidden");
+  state.quiz = null;
+}
+
+function openLessonBriefing(lessonId) {
+  const l = LESSONS.find(x => x.id === lessonId);
+  const m = MODULES.find(x => x.id === l.module);
+  const tryEx = l.exercises.find(e => e.tryGhci)?.tryGhci || null;
+  openModal(`
+    <div class="px-4 py-3 bg-white border-b border-[#E3E0F0] flex items-center justify-between">
+      <span class="text-xs font-extrabold uppercase" style="color:${m.color}">Lesson ${l.number} · ${m.title}</span>
+      <button onclick="closeModal()" class="text-xs font-extrabold text-[#626780] px-2.5 py-1 rounded-lg bg-[#F6F6FB]">Close</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold">${escHtml(l.title)}</h2>
+        <p class="text-xs text-[#626780] mt-0.5">${escHtml(l.subtitle)}</p>
+      </div>
+      ${renderDiagram(l.diagram, m.color)}
+      ${l.concepts.map(c => `
+        <div class="bg-white border border-[#E3E0F0] rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-sm font-extrabold">${escHtml(c.heading)}</div>
+          <p class="text-xs leading-relaxed text-[#191B2A]/85">${escHtml(c.explanation)}</p>
+          ${renderCodeBlock(c.code, "Concept.hs", c.out, tryEx)}
+          <div class="p-2.5 rounded-xl bg-[#FEF3C7] text-xs font-semibold text-[#92400E]">💡 ${escHtml(c.takeaway)}</div>
+        </div>`).join("")}
+    </div>
+    <div class="p-4 bg-white border-t border-[#E3E0F0]">
+      <button onclick="startQuiz('lesson','${l.id}')" class="tactile-btn w-full py-3 rounded-2xl text-white text-sm font-extrabold" style="background:${m.color}; box-shadow:0 4px 0 ${m.deep}">
+        Start Practice (${l.exercises.length} Challenges) →
+      </button>
+    </div>`);
+}
+
+function startQuiz(kind, param = null) {
+  let pool = [], title = "", color = "#6C5CE7", deep = "#4E3EC2", lessonObj = null;
+  if (kind === "lesson") {
+    lessonObj = LESSONS.find(l => l.id === param);
+    const m = MODULES.find(x => x.id === lessonObj.module);
+    pool = lessonObj.exercises.map(e => ({ ...e }));
+    title = lessonObj.title; color = m.color; deep = m.deep;
+  } else if (kind === "sprint") {
+    pool = allExercises().filter(e => e.kind !== "codeBuilder").sort(() => Math.random() - 0.5).slice(0, 20);
+    title = "60s Type & Eval Sprint"; color = "#F59E0B"; deep = "#D97706";
+  } else if (kind === "mistakes") {
+    const mPool = allExercises().filter(e => state.mistakes.has(e.id));
+    pool = (mPool.length ? mPool : allExercises().sort(() => Math.random() - 0.5).slice(0, 5));
+    title = "Mistake Clinic"; color = "#EF4444"; deep = "#DC2626";
+  } else {
+    const m = MODULES.find(x => x.id === param);
+    pool = allExercises().filter(e => e.module === param).sort(() => Math.random() - 0.5).slice(0, 5);
+    title = m.title + " Drill"; color = m.color; deep = m.deep;
+  }
+
+  state.quiz = {
+    kind, lessonObj, title, color, deep, pool, idx: 0, selected: null,
+    avail: [], placed: [], submitted: false, isCorrect: false, showHint: false,
+    correct: 0, answered: 0, combo: 0, maxCombo: 0, timeLeft: 60, finished: false
+  };
+  prepQuizItem();
+  if (kind === "sprint") {
+    state.sprintInterval = setInterval(() => {
+      if (!state.quiz || state.quiz.finished) return;
+      state.quiz.timeLeft--;
+      if (state.quiz.timeLeft <= 0) finishQuiz();
+      else renderQuizModal();
+    }, 1000);
+  }
+  renderQuizModal();
+}
+
+function prepQuizItem() {
+  const q = state.quiz; const ex = q.pool[q.idx];
+  q.selected = null; q.submitted = false; q.isCorrect = false; q.showHint = false;
+  q.placed = [];
+  q.avail = ex && ex.kind === "codeBuilder" ? ex.tokens.map((t,i) => ({ i, t })).sort(() => Math.random() - 0.5) : [];
+}
+
+function renderQuizModal() {
+  const q = state.quiz;
+  if (!q) return;
+  if (q.finished) {
+    const acc = q.answered ? Math.round((q.correct / q.answered) * 100) : 100;
+    const stars = acc >= 99 ? 3 : acc >= 70 ? 2 : acc >= 45 ? 1 : 0;
+    openModal(`
+      <div class="p-6 text-center space-y-5 bg-[#F6F6FB]">
+        <div class="text-5xl">🎉</div>
+        <div>
+          <h2 class="text-2xl font-extrabold">${q.kind === 'sprint' ? "Time's Up!" : "Session Complete!"}</h2>
+          <p class="text-xs text-[#626780] mt-1">${escHtml(q.title)}</p>
+        </div>
+        ${q.kind !== 'sprint' ? `<div class="text-3xl tracking-widest">${[1,2,3].map(i => `<span style="color:${i <= stars ? '#F59E0B' : '#CBD5E1'}">★</span>`).join("")}</div>` : ""}
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white border border-[#E3E0F0] rounded-2xl py-3"><div class="text-lg font-extrabold text-[#10B981]">${q.correct}/${Math.max(1,q.answered)}</div><div class="text-[11px] text-[#626780]">Correct</div></div>
+          <div class="bg-white border border-[#E3E0F0] rounded-2xl py-3"><div class="text-lg font-extrabold text-[#6C5CE7]">${acc}%</div><div class="text-[11px] text-[#626780]">Accuracy</div></div>
+          <div class="bg-white border border-[#E3E0F0] rounded-2xl py-3"><div class="text-lg font-extrabold text-[#D97706]">${q.maxCombo}x</div><div class="text-[11px] text-[#626780]">Streak</div></div>
+        </div>
+        <button onclick="closeModal();renderScreen();" class="tactile-btn w-full py-3 rounded-2xl text-white text-sm font-extrabold" style="background:${q.color}; box-shadow:0 4px 0 ${q.deep}">Back to LambdaPath</button>
+      </div>`);
+    return;
+  }
+
+  const ex = q.pool[q.idx];
+  const pct = q.kind === "sprint" ? (q.timeLeft / 60) * 100 : (((q.submitted ? q.idx + 1 : q.idx) / q.pool.length) * 100);
+  const badgeLabels = { multipleChoice:"EVALUATE", codeBuilder:"BUILD CODE", typeMatcher:"TYPE SIGNATURE", bugHunt:"DEBUG GHC" };
+
+  let interactiveHtml = "";
+  if (ex.kind === "codeBuilder") {
+    interactiveHtml = `
+      <div class="code-surface rounded-2xl p-3 space-y-2 min-h-[82px]" style="border-color:${q.submitted ? (q.isCorrect ? '#10B981' : '#EF4444') : '#2B3048'}">
+        <div class="flex justify-between items-center text-[10px] font-mono-code text-[#7A829E]">
+          <span>YOUR HASKELL EXPRESSION</span>
+          ${q.placed.length && !q.submitted ? `<button onclick="clearQuizChips()" class="text-[#38BDF8] font-bold">Clear</button>` : ""}
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${q.placed.length ? q.placed.map(c => `<button onclick="removeQuizChip(${c.i})" class="px-2.5 py-1.5 rounded-lg text-xs font-mono-code font-bold text-white" style="background:${q.color}">${escHtml(c.t)}</button>`).join("") : `<span class="text-xs font-mono-code text-[#7A829E]">Tap tokens below in order...</span>`}
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase text-[#626780]">Token Bank</div>
+        <div class="flex flex-wrap gap-2">
+          ${q.avail.map(c => `<button onclick="placeQuizChip(${c.i})" class="px-3 py-2 rounded-xl bg-white border border-[#E3E0F0] font-mono-code text-xs font-bold shadow-xs hover:border-[#6C5CE7]">${escHtml(c.t)}</button>`).join("")}
+        </div>
+      </div>`;
+  } else {
+    interactiveHtml = `<div class="space-y-2">
+      ${ex.options.map((opt, idx) => {
+        const isSel = q.selected === opt;
+        const isAns = opt === ex.answer;
+        let bg = "#fff", bd = "#E3E0F0";
+        if (q.submitted) {
+          if (isAns) { bg = "#ECFDF5"; bd = "#10B981"; }
+          else if (isSel) { bg = "#FEF2F2"; bd = "#EF4444"; }
+        } else if (isSel) { bg = q.color + "15"; bd = q.color; }
+        const mono = ex.kind === "typeMatcher" || opt.includes("->") || opt.includes("[");
+        return `<button onclick='pickQuizOpt(${idx})' ${q.submitted ? "disabled" : ""} class="w-full text-left p-3 rounded-2xl border-2 text-xs font-bold transition ${mono ? 'font-mono-code' : ''}" style="background:${bg};border-color:${bd}">${escHtml(opt)}</button>`;
+      }).join("")}
+    </div>`;
+  }
+
+  const canCheck = ex.kind === "codeBuilder" ? q.placed.length > 0 : q.selected !== null;
+  openModal(`
+    <div class="px-4 py-3 bg-white border-b border-[#E3E0F0] flex items-center gap-3">
+      <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-[#F6F6FB] border border-[#E3E0F0] text-xs font-bold">✕</button>
+      <div class="flex-1 h-2.5 bg-[#E3E0F0] rounded-full overflow-hidden">
+        <div class="h-full rounded-full transition-all" style="width:${Math.max(4, pct)}%; background:${q.kind==='sprint' && q.timeLeft <= 10 ? '#EF4444' : q.color}"></div>
+      </div>
+      <span class="text-xs font-mono-code font-extrabold ${q.kind==='sprint' && q.timeLeft <= 10 ? 'text-[#EF4444]' : 'text-[#626780]'}">${q.kind === 'sprint' ? q.timeLeft + 's' : `${q.idx+1}/${q.pool.length}`}</span>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full" style="background:${q.color}20;color:${q.color}">${badgeLabels[ex.kind]}</span>
+        ${q.combo >= 2 ? `<span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#EF4444]">🔥 ${q.combo}x</span>` : ""}
+      </div>
+      <h3 class="text-base font-extrabold leading-snug">${escHtml(ex.prompt)}</h3>
+      ${ex.code ? renderCodeBlock(ex.code, "Challenge.hs") : ""}
+      ${interactiveHtml}
+      ${!q.submitted && q.kind !== 'sprint' ? `<button onclick="state.quiz.showHint=!state.quiz.showHint;renderQuizModal()" class="text-xs font-bold text-[#D97706]">💡 ${q.showHint ? 'Hide Hint' : 'Need a Hint?'}</button>` : ""}
+      ${q.showHint && !q.submitted ? `<div class="p-2.5 rounded-xl bg-[#FEF3C7] text-xs text-[#92400E]">${escHtml(ex.hint)}</div>` : ""}
+      ${q.submitted && q.kind !== 'sprint' ? `
+        <div class="p-3.5 rounded-2xl border space-y-1.5 ${q.isCorrect ? 'bg-[#ECFDF5] border-[#10B981]/50' : 'bg-[#FEF2F2] border-[#EF4444]/50'}">
+          <div class="text-sm font-extrabold ${q.isCorrect ? 'text-[#059669]' : 'text-[#DC2626]'}">${q.isCorrect ? '✓ Pure Perfection!' : '✗ Not Quite — Let’s Inspect'}</div>
+          ${!q.isCorrect ? `<div class="text-xs font-mono-code bg-white px-2.5 py-1.5 rounded-lg font-bold">Expected: ${escHtml(ex.answer)}</div>` : ""}
+          <p class="text-xs text-[#191B2A]/85">${escHtml(ex.explanation)}</p>
+          ${ex.tryGhci ? `<button onclick='openInGhci(${JSON.stringify(ex.tryGhci)})' class="text-xs font-extrabold text-[#6C5CE7] pt-1">λ&gt; Experiment in Mini-GHCi →</button>` : ""}
+        </div>` : ""}
+    </div>
+    ${q.kind !== 'sprint' ? `
+      <div class="p-4 bg-white border-t border-[#E3E0F0]">
+        ${!q.submitted
+          ? `<button onclick="submitQuiz()" ${canCheck ? "" : "disabled"} class="tactile-btn w-full py-3 rounded-2xl text-sm font-extrabold" style="background:${canCheck ? q.color : '#E3E0F0'}; color:${canCheck ? '#fff' : '#626780'}; box-shadow:${canCheck ? '0 4px 0 ' + q.deep : 'none'}">Check Answer</button>`
+          : `<button onclick="nextQuiz()" class="tactile-btn w-full py-3 rounded-2xl text-white text-sm font-extrabold" style="background:${q.isCorrect ? '#10B981' : q.color}; box-shadow:0 4px 0 ${q.isCorrect ? '#059669' : q.deep}">${q.idx + 1 < q.pool.length ? 'Continue →' : 'Finish Session'}</button>`}
+      </div>` : ""}`);
+}
+
+function pickQuizOpt(optIdx) {
+  const q = state.quiz; if (!q || q.submitted) return;
+  q.selected = q.pool[q.idx].options[optIdx];
+  if (q.kind === "sprint") submitQuiz();
+  else renderQuizModal();
+}
+function placeQuizChip(id) {
+  const q = state.quiz; if (!q || q.submitted) return;
+  const idx = q.avail.findIndex(c => c.i === id);
+  if (idx >= 0) { q.placed.push(q.avail.splice(idx, 1)[0]); renderQuizModal(); }
+}
+function removeQuizChip(id) {
+  const q = state.quiz; if (!q || q.submitted) return;
+  const idx = q.placed.findIndex(c => c.i === id);
+  if (idx >= 0) { q.avail.push(q.placed.splice(idx, 1)[0]); renderQuizModal(); }
+}
+function clearQuizChips() { const q = state.quiz; q.avail.push(...q.placed); q.placed = []; renderQuizModal(); }
+
+function submitQuiz() {
+  const q = state.quiz; const ex = q.pool[q.idx];
+  const norm = s => s.trim().replace(/\s+/g, " ");
+  const user = ex.kind === "codeBuilder" ? norm(q.placed.map(c => c.t).join(" ")) : norm(q.selected || "");
+  q.submitted = true;
+  q.isCorrect = user === norm(ex.answer);
+  q.answered++;
+  if (q.isCorrect) { q.correct++; q.combo++; q.maxCombo = Math.max(q.maxCombo, q.combo); state.mistakes.delete(ex.id); }
+  else { q.combo = 0; state.mistakes.add(ex.id); }
+  renderQuizModal();
+  if (q.kind === "sprint") setTimeout(() => { if (state.quiz && !state.quiz.finished) nextQuiz(); }, 420);
+}
+
+function nextQuiz() {
+  const q = state.quiz;
+  if (q.idx + 1 < q.pool.length) { q.idx++; prepQuizItem(); renderQuizModal(); }
+  else finishQuiz();
+}
+
+function finishQuiz() {
+  const q = state.quiz; if (!q || q.finished) return;
+  if (state.sprintInterval) { clearInterval(state.sprintInterval); state.sprintInterval = null; }
+  q.finished = true;
+  const acc = q.answered ? q.correct / q.answered : 1;
+  if (q.kind === "lesson" && q.lessonObj) {
+    const st = acc >= 0.99 ? 3 : acc >= 0.7 ? 2 : acc >= 0.45 ? 1 : 0;
+    state.stars[q.lessonObj.id] = Math.max(state.stars[q.lessonObj.id] || 0, st);
+    state.xp += Math.max(15, Math.round(q.lessonObj.xp * Math.max(0.35, acc)));
+  } else if (q.kind === "sprint") {
+    state.bestSprint = Math.max(state.bestSprint, q.correct);
+    state.xp += q.correct * 10;
+  } else {
+    state.xp += q.correct * 12;
+  }
+  updateHeader();
+  renderQuizModal();
+}
+
+// Desktop quick GHCi pills
+document.getElementById("quickDesktopExamples").innerHTML = GHCI_EXAMPLES.slice(0, 7).map(ex =>
+  `<button onclick='openInGhci(${JSON.stringify(ex.expr)})' class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[#6C5CE7] transition">${escHtml(ex.title)}</button>`
+).join("");
+
+updateHeader();
+renderScreen();
+</script>
+</body>
+</html>
